@@ -1,0 +1,139 @@
+[1] 5510   55
+                  Order                  Family 
+                      0                       0 
+                  Genus                 Species 
+                      0                       0 
+          ActivityCycle         AdultBodyMass_g 
+                   3789                    1874 
+     AdultForearmLen_mm     AdultHeadBodyLen_mm 
+                   4544                    3537 
+      AgeatEyeOpening_d       AgeatFirstBirth_d 
+                   5034                    5065 
+    BasalMetRate_mLO2hr      BasalMetRateMass_g 
+                   4906                    4906 
+            DietBreadth          DispersalAge_d 
+                   3287                    5366 
+         GestationLen_d          HabitatBreadth 
+                   4148                    2692 
+          HomeRange_km2     HomeRange_Indiv_km2 
+                   4803                    4884 
+   InterbirthInterval_d              LitterSize 
+                   4815                    3008 
+         LittersPerYear          MaxLongevity_m 
+                   4616                    4497 
+      NeonateBodyMass_g   NeonateHeadBodyLen_mm 
+                   4425                    5284 
+PopulationDensity_n.km2       PopulationGrpSize 
+                   4554                    5122 
+    SexualMaturityAge_d           SocialGrpSize 
+                   4459                    4803 
+             TeatNumber          Terrestriality 
+                   4869                    2780 
+           TrophicLevel            WeaningAge_d 
+                   3287                    4346 
+      WeaningBodyMass_g   WeaningHeadBodyLen_mm 
+                   5023                    5463 
+             References     AdultBodyMass_g_EXT 
+                   1250                    5116 
+     LittersPerYear_EXT   NeonateBodyMass_g_EXT 
+                   5116                    5486 
+  WeaningBodyMass_g_EXT             GR_Area_km2 
+                   5485                     748 
+           GR_MaxLat_dd            GR_MinLat_dd 
+                    748                     748 
+      GR_MidRangeLat_dd           GR_MaxLong_dd 
+                    748                     748 
+          GR_MinLong_dd      GR_MidRangeLong_dd 
+                    748                     748 
+     HuPopDen_Min_n.km2     HuPopDen_Mean_n.km2 
+                    748                     748 
+      HuPopDen_5p_n.km2         HuPopDen_Change 
+                    748                     791 
+         Precip_Mean_mm        Temp_Mean_01degC 
+                    883                     883 
+            AET_Mean_mm             PET_Mean_mm 
+                   1111                    1111 
+      scientificNameStd 
+                      0 
+[1] 112.9292
+[1] 109.8539
+[1] 109.0905
+      knn       pls svmRadial        rf   treebag 
+        1         1         2         1         1 
+      knn       pls svmRadial        rf   treebag 
+       25        25         5        25        25 
+
+Fitting knn - 1 of 5 
+
+Fitting pls - 2 of 5 
+
+Fitting svmRadial - 3 of 5 
+
+Fitting rf - 4 of 5 
+note: only 16 unique complexity parameters in default grid. Truncating the grid to 16 .
+
+
+Fitting treebag - 5 of 5 
+      Model Best_RMSE  RMSE_SD
+1       knn 111.67399 23.09350
+2       pls 108.54726 21.39666
+3 svmRadial 108.47785 26.21282
+4        rf  95.97199 23.95681
+5   treebag  99.61424 24.31637
+   mtry
+1     1
+2     2
+3     3
+4     4
+5     5
+6     6
+7     7
+8     8
+9     9
+10   10
+11   11
+12   12
+13   13
+14   14
+15   15
+16   16
+17   17
+Random Forest 
+
+489 samples
+ 17 predictor
+
+No pre-processing
+Resampling: Cross-Validated (10 fold) 
+Summary of sample sizes: 439, 440, 440, 440, 442, 440, ... 
+Resampling results across tuning parameters:
+
+  mtry  RMSE       Rsquared   MAE     
+   1    105.92706  0.3982759  77.83140
+   2    100.88755  0.4499821  73.39360
+   3     98.62035  0.4731006  71.45741
+   4     97.55728  0.4847852  70.70095
+   5     97.01560  0.4887555  70.00241
+   6     96.40167  0.4960712  69.46411
+   7     96.33462  0.4964981  69.39022
+   8     96.19292  0.4989690  69.35179
+   9     96.03456  0.5009441  69.22116
+  10     96.17897  0.4984442  69.17219
+  11     96.30429  0.4986594  69.27271
+  12     96.55518  0.4955994  69.41423
+  13     96.42620  0.4967846  69.16734
+  14     96.14585  0.5001648  69.13942
+  15     96.51615  0.4957750  69.35521
+  16     96.75608  0.4940601  69.47652
+  17     96.34929  0.4980921  69.09820
+
+RMSE was used to select the optimal model using the
+ smallest value.
+The final value used for the model was mtry = 9.
+  mtry
+9    9
+Best mtry: 9 
+Best CV RMSE: 96.03456 
+RMSE standard deviation: 24.03814 
+rf variable importance
+

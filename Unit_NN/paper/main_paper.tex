@@ -1,0 +1,71 @@
+% Header
+\documentclass[letterpaper,11pt]{article}
+
+%packages - these add different functionality, and there are many more
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage[left=2cm,top=2cm,right=2cm,bottom=1.5cm,head=.5cm,foot=.5cm]{geometry}
+\usepackage{url}
+\usepackage{xr}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{subfig}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{lineno}
+\usepackage{amsmath}
+\usepackage{authblk}
+\usepackage{relsize}
+\usepackage{tikz}
+\usepackage{natbib}
+
+%external documents - this lets you \ref labels defined in the SI, with the prefix SI-
+\externaldocument[SI-]{SI_paper}
+
+
+%header material for paper delineated below but not actually run until \maketitle in the main document body
+\title{Neural Networks: a workflow that uses single cell RNA data on mice muscle to predict age}
+\date{}
+
+\author[a,*]{Calvin Belton}
+
+\affil[a]{Department of Ecology and Evolutionary Biology and Center for Ecological Research, University of Kansas}
+\affil[*]{Corresponding author, c103b342@ku.edu}
+
+%This starts the actual body of the paper
+\begin{document}
+
+%adds linenumbers, good for submitting papers
+\linenumbers
+
+%actually creates the title, affiliations, etc in pdf
+\maketitle
+
+\section{Data}\label{section:data}
+ a data section with a brief description of the data you are using; a brief
+description of your first model (you could just include the code using the latex “verbatim” environment);
+some results about how well it fits, including the graphical results of plotting your history.
+
+
+\section{Alternative neural networks}\label{section:Alternative neural networks}
+In your write up, please have: a brief decription of your additional models (or the two best ones if you
+try several); results showing the degree of success of your models; your results plotting some of the cases
+the best model got wrong; a few sentences on how much potential there is for for further improvement.
+
+
+\section{Convolutional neural network}\label{section:Convolutional neural network}
+In your write-up, summarize results for quality of fit, optimization history, comparison results across
+models, and across optimizers for your best model. Did your results improve by using CNNs compared to
+your earlier models that did not use convolutional methods? Did the choice of optimizer make a difference
+for your problem
+
+
+\section{Author contributions}
+This author contributed to the paper.
+
+
+\clearpage
+\newpage
+
+
+\end{document}

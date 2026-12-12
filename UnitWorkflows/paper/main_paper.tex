@@ -1,0 +1,112 @@
+% Header
+\documentclass[letterpaper,11pt]{article}
+
+%packages - these add different functionality, and there are many more
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage[left=2cm,top=2cm,right=2cm,bottom=1.5cm,head=.5cm,foot=.5cm]{geometry}
+\usepackage{url}
+\usepackage{xr}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{subfig}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{lineno}
+\usepackage{amsmath}
+\usepackage{authblk}
+\usepackage{relsize}
+\usepackage{tikz}
+\usepackage{natbib}
+
+%external documents - this lets you \ref labels defined in the SI, with the prefix SI-
+\externaldocument[SI-]{SI_paper}
+
+
+%header material for paper delineated below but not actually run until \maketitle in the main document body
+\title{WGCNA: a toy paper showing a potential workflow}
+\date{}
+
+\author[a,*]{Calvin Belton}
+
+\affil[a]{Department of Ecology and Evolutionary Biology and Center for Ecological Research, University of Kansas}
+\affil[*]{Corresponding author, c103b342@ku.edu}
+
+%This starts the actual body of the paper
+\begin{document}
+
+%adds linenumbers, good for submitting papers
+\linenumbers
+
+%actually creates the title, affiliations, etc in pdf
+\maketitle
+
+%This is how you do abstracts
+\begin{abstract}
+\noindent The weignted gene correlation analyses (WGCNA) showcast what genes are upregulated or downregulated together, 
+thus demonstrating what clusters of genes (aka modules) operate and impact different pathways. Here we are comparing and 
+contrasting using signed and unsigned in the Plodia interpunctella RNA sequencing dataset. 
+\end{abstract}
+
+%This is how you do sections, with labels for later citation
+\section{Introduction}\label{section:introduction}
+
+%How to just write text, and how to do a citation
+Signed only recognizes positive correlation, while unsigned can measure both positively and genatively correlated genes 
+in the same space, so it's a contrast between positive correlation and monotonic correlation. 
+
+A paper that goes into more detail of WGCNA in R is \citep{langfelder_wgcna_2008}.
+
+%How to cite a figure
+Here is heatmap of the most significant module in a signed system (ME2) Fig. \ref{SI-fig:sign_mod_2}.
+ 
+
+%Some math
+But what is the difference between signed and unsigned mathmatically?
+Adjacency (connection strength between genes) for unsigned.
+\begin{equation}
+a_{ij} = |r_{ij}|^\alpha
+\label{eq:unsigned}
+\end{equation}
+
+Adjacency (connection strength between genes) for signed:
+\begin{equation}
+a_{ij} = \operatorname{sign}(r_{ij}) \cdot |r_{ij}|^\alpha
+\label{eq:signed}
+\end{equation}
+
+The unsigned adjacency matrix was calculated using Equation~\ref{eq:unsigned}.
+
+
+\section{Results}\label{section:results}
+
+%How to include a numeric result without typing it. The macros \outputone and \outputtwo were
+%defined by the \input in the preamble, and their values came from the code. One pitfall: a
+%macro name eats the space that follows it, so "\outputone and" would print "1.959and". Using
+%the macro inside math mode, as here, avoids the problem; outside math mode write \outputone{}
+%with the empty braces, which ends the macro name without printing anything.
+Head Results from signed and unsigned modules:
+\input{../results/NumericResults.tex}
+
+
+\section{Author contributions}
+This authors contributed to the paper.
+
+\section{Acknowledgments}
+
+The authors thank some people. 
+
+\section{Funding information}
+
+The authors were partly supported by some grants. 
+
+%This is how you get it to use the Ecology Letters reference style. You can finds lots of such
+%style files online for different journals. 
+\bibliographystyle{ecology_letters2}
+\bibliography{Belton_refs}
+
+\clearpage
+\newpage
+
+
+\end{document}

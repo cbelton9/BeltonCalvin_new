@@ -1,0 +1,59 @@
+% Header
+\documentclass[letterpaper,11pt]{article}
+
+%packages - these add different functionality, and there are many more
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage[left=2cm,top=2cm,right=2cm,bottom=1.5cm,head=.5cm,foot=.5cm]{geometry}
+\usepackage{url}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{subfig}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{lineno}
+\usepackage{natbib}
+\usepackage{amsmath}
+\usepackage{authblk}
+\usepackage{xr}
+\usepackage{relsize}
+\usepackage{tikz}
+
+\externaldocument[SI-]{SI_paper}
+
+
+%header material for paper
+\title{A numeric representation of signed and unsigned MEs}
+\date{}
+
+\author[a,*]{Calvin Belton}
+
+\affil[a]{Department of Ecology and Evolutionary Biology and Center for Ecological Research, University of Kansas}
+\affil[*]{Corresponding author, c104b342@ku.edu}
+
+\begin{document}
+
+\linenumbers
+\maketitle
+
+\tableofcontents
+\listoffigures
+
+\section{Heatmap reiterated}\label{SIsect:reiter}
+
+%This section is cited from the main text, by its label, with the SI- prefix. And here is how
+%the SI cites the main text: the label section:results is defined in the main text. 
+Heatmaps are useful for determining differential expression of genes across specific groups.
+
+\section{Figures}
+
+%The optional argument to \caption, in square brackets, is the short version that goes in the
+%list of figures. 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{../results/sign_mod_2_heatmap.pdf}
+\caption[Heatmap of ME2 for a signed network]{Notice the different sections labeled for sex, age, and tissue.}
+\label{fig:sign_mod_2}
+\end{figure}
+
+\end{document}

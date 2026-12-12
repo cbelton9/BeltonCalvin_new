@@ -1,0 +1,496 @@
+---
+title: "CART"
+format: html
+editor: visual
+---
+
+# Load library
+
+```{r}
+library(ggplot2)
+library(rpart)
+library(rpart.plot)
+library(ipred)
+library(randomForest)
+library(adabag)
+library(xgboost)
+```
+
+## Load in dataset
+
+```{r}
+gall <- read.csv("../Data/dataset-uci.csv")
+```
+
+### Explore data
+
+```{r}
+dim(gall)
+```
+
+
+There are 38 theoretical predictors that could impact gallstone status.
+
+```{r}
+head(gall)
+```
+
+Gallstone status is defined by 1 (presence of gallstone) or 0 (absence of gallstone).
+
+```{r}
+unique(gall$Gallstone.Status)
+```
+
+No missing qualities
+
+```{r}
+colSums(is.na(gall))
+```
+
+## Histograms
+
+### Age
+
+```{r}
+ggplot(gall, aes(x = Age, fill = factor(Gallstone.Status))) +
+  geom_histogram(alpha = 0.5, position = "identity") +
+  scale_fill_manual(values = c("0" = "blue","1" = "red"))
+```
+
+### Vitamin D
+
+```{r}
+ggplot(gall, aes(x = Vitamin.D, fill = factor(Gallstone.Status))) +
+  geom_histogram(alpha = 0.5, position = "identity") +
+  scale_fill_manual(values = c("0" = "blue","1" = "red"))
+```
+
+### Height
+
+```{r}
+ggplot(gall, aes(x = Height, fill = factor(Gallstone.Status))) +
+  geom_histogram(alpha = 0.5, position = "identity") +
+  scale_fill_manual(values = c("0" = "blue","1" = "red"))
+```
+
+### Weight
+
+```{r}
+ggplot(gall, aes(x = Weight, fill = factor(Gallstone.Status))) +
+  geom_histogram(alpha = 0.5, position = "identity") +
+  scale_fill_manual(values = c("0" = "blue","1" = "red"))
+```
+
+### BMI
+
+```{r}
+ggplot(gall, aes(x = Body.Mass.Index..BMI., fill = factor(Gallstone.Status))) +
+  geom_histogram(alpha = 0.5, position = "identity") +
+  scale_fill_manual(values = c("0" = "blue","1" = "red"))
+```
+
+### TBW
+
+```{r}
+ggplot(gall, aes(x = Total.Body.Water..TBW., fill = factor(Gallstone.Status))) +
+  geom_histogram(alpha = 0.5, position = "identity") +
+  scale_fill_manual(values = c("0" = "blue","1" = "red"))
+```
+
+### Extracellular Water
+
+```{r}
+ggplot(gall, aes(x = Extracellular.Water..ECW., fill = factor(Gallstone.Status))) +
+  geom_histogram(alpha = 0.5, position = "identity") +
+  scale_fill_manual(values = c("0" = "blue","1" = "red"))
+```
+
+## Correlations
+
+Positive correlation between weight and hemoglobin.
+
+```{r}
+gall$Gallstone.Status <- factor(gall$Gallstone.Status)
+ggplot(gall, aes(Weight,Hemoglobin..HGB., color = Gallstone.Status)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c("blue","red")) +
+  theme_minimal() +
+  labs(
+    title = "Correlation: Weight and Hemoglobin",
+    x = "Weight",
+    y = "Hemoglobin",
+    color = "Gallstone.Status"
+  )
+```
+
+Slight positive correlation between creatinine and triglyceride
+
+```{r}
+ggplot(gall, aes(Creatinine,Triglyceride, color = Gallstone.Status)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c("blue", "red")) +
+  theme_minimal() +
+  labs(
+    title = "Correlation: Creatinine and Triglyceride",
+    x = "Creatinine",
+    y = "Triglyceride",
+    color = "Gallstone.Status"
+  )
+```
+
+Positive correlation between Bone Mass and Muscle Mass
+
+```{r}
+ggplot(gall, aes(Bone.Mass..BM.,Muscle.Mass..MM., color = Gallstone.Status)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c("blue", "red")) +
+  theme_minimal() +
+  labs(
+    title = "Correlation: Bone Mass and Muscle Mass",
+    x = "Bone Mass",
+    y = "Muscle Mass",
+    color = "Gallstone.Status"
+  )
+```
+
+No correlation between ALP and AST, if they don't have gallstones. Slight positive correlation between ALP and AST, if they have gallstones.
+
+```{r}
+ggplot(gall, aes(Alkaline.Phosphatase..ALP.,Aspartat.Aminotransferaz..AST. , color = Gallstone.Status)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c("blue", "red")) +
+  theme_minimal() +
+  labs(
+    title = "Correlation: ALP and AST",
+    x = "ALP",
+    y = "AST",
+    color = "Gallstone.Status"
+  )
+```
+
+## CART Analysis
+
+### Create separate training dataset and test dataset
+
+```{r}
+set.seed(69)
+permutation <- gall[sample(dim(gall)[1], dim(gall)[1], replace = F),]
+validation <- permutation[1:floor(.75 * dim(gall)[1]),]
+test <- permutation[(floor(.75*dim(gall)[1])+1):dim(gall)[1],]
+```
+
+### Create simple regression tree (CART)
+
+```{r}
+simp <- rpart(Gallstone.Status ~ ., data = validation, method = "class")
+```
+
+### Print CART
+
+```{r}
+print(simp)
+```
+
+### Plot CART
+
+```{r}
+rpart.plot(simp, extra = 101)
+```
+
+### Test error rate
+
+```{r}
+simp_predict <- predict(simp, type = "class")
+table(simp_predict, validation$Gallstone.Status)
+```
+
+It has 10.65% error
+
+```{r}
+sum(simp_predict!=validation$Gallstone.Status)/dim(gall)[1]
+```
+
+### Create complex CART (this will likely be overfitted)
+
+```{r}
+comp <- rpart(Gallstone.Status ~ ., data = validation, method = "class", control = rpart.control(cp=0, minsplit=1))
+```
+
+### Print full Cart
+
+```{r}
+print(comp)
+```
+
+### Plot full Cart
+
+```{r}
+rpart.plot(comp, extra = 101)
+```
+
+### Test error rate (complex cart)
+
+```{r}
+comp_predict <- predict(comp, type = "class")
+table(comp_predict , validation$Gallstone.Status)
+```
+
+It has 0% error
+
+```{r}
+sum(comp_predict!=validation$Gallstone.Status)/dim(gall)[1]
+```
+
+## K-fold cross-validation
+
+```{r}
+kmer <- 10
+group <- rep(1:kmer,length.out = dim(validation)[1])
+```
+
+### Simple CART cross-validation
+
+```{r}
+simp_kmer <- NA*numeric(kmer)
+for (n in 1:kmer)
+{
+  simp_model <- rpart(Gallstone.Status ~ ., data = validation[group!= n,], method = "class")
+  # prediction values
+  pred_simp <- predict(simp_model, validation[group==n,],type = "class")
+  simp_kmer[n] <- sum(pred_simp!=validation$Gallstone.Status[group ==n])/sum(group==n)
+}
+mean(simp_kmer)
+```
+
+### Complex CART cross-validation
+
+```{r}
+comp_kmer <- NA * kmer
+for (n in 1:kmer)
+{
+  comp_model <- rpart(Gallstone.Status ~ ., data = validation[group!= n,], method = "class",control = rpart.control(cp=0, minsplit=1))
+  # prediction values
+  pred_comp <- predict(comp_model, validation[group==n,], type = "class")
+  comp_kmer[n] <- sum(pred_comp!=validation$Gallstone.Status[group ==n])/sum(group==n)
+}
+mean(comp_kmer)
+```
+
+#### Is the out-of-sample error rate from this cross validation exercise higher or lower, for the two models, than the within-sample error rate computed previously?
+
+The out-of-sample error rate is higher than either of the within-sample error rates computed previously.
+
+#### For which model was the within-sample error rate lower?
+
+The complex CART has the lower rate (0%)
+
+#### For which model was the out-of-sample error rate lower?
+
+The complex CART has the lower rate (27.63%)
+
+#### What does this tell you about the two models with regard to overfitting and complexity?
+
+The more complex CART (or at least, adding more complexity to the CART) might be a better fit than the simpler model.
+
+#### How do these results compare to what was obtained for the breast cancer data in class?
+
+The breast cancer data in class suggests that the simple CART is the better model than the complex CART, due to the issues the complex CART has in being over-fitted. This contrasts with the data I have, where it appears adding at least a little complexity to the CART will improve the model.
+
+## Pruning 
+
+### Use plotcp()
+
+The deepest value on the y-axis is 0.034 on x-axis.
+
+The leftmost plotted dot that is still below the dash line is 0.17 on the x-axis.
+
+```{r}
+plotcp(simp)
+```
+
+### Use printcp()
+
+```{r}
+printcp(simp)
+```
+
+### Fit the model (with the lowest x-error, cp =0.034)
+
+```{r}
+pruned_01 <- rpart(Gallstone.Status ~ ., data = validation[group!= n,], method = "class", control = rpart.control(cp = 0.034, minsplit = 1))
+```
+
+### Plot models
+
+```{r}
+rpart.plot(pruned_01, extra = 101)
+```
+
+### Cross-validation as pruned tree
+
+```{r}
+prune_01_kmer <- NA * kmer
+for (n in 1:kmer)
+{
+  pruned_model_01 <- rpart(Gallstone.Status ~ ., data = validation[group!= n,], method = "class", control = rpart.control(cp = 0.034, minsplit = 1))
+  # prediction values
+  pred_prune_01 <- predict(pruned_model_01, validation[group==n,], type = "class")
+  prune_01_kmer[n] <- sum(pred_prune_01!=validation$Gallstone.Status[group ==n])/sum(group==n)
+}
+mean(prune_01_kmer)
+```
+
+The pruned tree improves over the simple and the complex tree models (25.9% error rate)
+
+### Fit the model (with the most left x-error still below the line)
+
+I first tried this analysis before the class period, so I didn't realize this was done to avoid overfitting in the model.
+
+```{r}
+pruned_02 <- rpart(Gallstone.Status ~ ., data = validation[group!= n,], method = "class", control = rpart.control(cp = 0.17, minsplit = 1))
+```
+
+### Plot models
+
+```{r}
+rpart.plot(pruned_02, extra = 101)
+```
+
+### Cross-validation as pruned tree
+
+```{r}
+prune_kmer_2 <- NA * kmer
+for (n in 1:kmer)
+{
+  pruned_model_02 <- rpart(Gallstone.Status ~ ., data = validation[group!= n,], method = "class", control = rpart.control(cp = 0.17, minsplit = 1))
+  # prediction values
+  pred_prune_02 <- predict(pruned_model_02, validation[group==n,], type = "class")
+  prune_kmer_2[n] <- sum(pred_prune_02!=validation$Gallstone.Status[group ==n])/sum(group==n)
+}
+mean(prune_kmer_2)
+```
+
+And this error rate (27.6%) is actually worse than the previous pruned model, so maybe the previous model (pruned_model_01, 25.9%) is actually the better fit here.
+
+## Bagging
+
+```{r}
+t_bag <- ipred::bagging(Gallstone.Status ~ .,data = validation, nbagg = 500, coob = T, method = "class", control = rpart.control(cp = 0,minsplit = 1, xval = 0))
+```
+
+```{r}
+bag_predict <- ipred:::predict.classbagg(t_bag)
+```
+
+Using bagging reduces the error rate to 22.18%, a remarkable improvement.
+
+```{r}
+sum(bag_predict!=validation$Gallstone.Status)/dim(validation)[1]
+```
+
+### Cross-validation for bagging (for the sake of being consistent)
+
+```{r}
+bag_kmer <- NA * kmer
+for (n in 1:kmer)
+{
+  bag <- ipred::bagging(Gallstone.Status ~ .,data = validation[group!=n,], nbagg = 500, coob = F, method = "class", control = rpart.control(cp = 0,minsplit = 1, xval = 0))
+  #coob is F here because we are already doing k-fold cross validation, the conditional out-of-bag error estimate is unnecessary
+  # prediction values
+  pred_bag<-predict(bag,newdata=validation[group==n,],type="class",aggregation="majority")
+  bag_kmer[n]<-sum(pred_bag!=validation$Gallstone.Status[group==n])/sum(group==n)
+  }
+mean(bag_kmer)
+```
+
+Using cross-validation, the error rate is 24.66%, which is still less than the pruned model.
+
+## Random forest
+
+```{r}
+m_forest <- randomForest(Gallstone.Status ~ ., data = validation, ntree = 1000)
+```
+
+### Plot random forest
+
+```{r}
+plot(m_forest)
+```
+
+### Cross-validation
+
+```{r}
+forest_kmer <- NA * kmer
+for (n in 1:kmer)
+{
+  tree_model <- randomForest(Gallstone.Status ~ ., data = validation[group!=n,], ntree = 1000)
+  # prediction values
+  pred_tree <- predict(tree_model, validation[group==n,], type = "class")
+  forest_kmer[n] <- sum(pred_tree!=validation$Gallstone.Status[group ==n])/sum(group==n)
+}
+mean(forest_kmer)
+```
+
+And using cross-validation , the error rate for random forest is 22.95%, which is the best model so far.
+
+## Adaptive boosting
+
+```{r}
+bag_model <- boosting(Gallstone.Status ~ ., data = validation, control =rpart.control(maxdepth=2))
+```
+
+## Cross-validation
+
+```{r}
+bag_kmer <- NA * kmer
+for (n in 1:kmer)
+{
+  bag <- boosting(Gallstone.Status ~ ., data = validation[group!=n,], control =rpart.control(maxdepth=2))
+  pred_bag <- predict(bag, validation[group==n,],type = "class")$class
+  bag_kmer[n] <- sum(pred_bag!=validation$Gallstone.Status[group == n])/sum(group==n)
+}
+mean(bag_kmer)
+```
+
+## Gradient boosting
+
+```{r}
+x_val <- as.matrix(validation[,2:(dim(validation)[2])])
+y_val <- as.integer(validation[,1])-1
+gradient_matrix <- xgb.DMatrix(data=x_val,label=y_val)
+gradient_m <- xgb.train(data=gradient_matrix,nrounds=500, params=list(objective="binary:logistic", max_depth=2,learning_rate=.05),verbose=0)
+```
+
+
+### Cross-validation
+
+```{r}
+grad_kmer <- NA * kmer
+for (n in 1:kmer)
+{
+  #all the data, excluding n
+  grad <- xgb.DMatrix(data = x_val[group!=n,],label=y_val[group!=n])
+  
+  gradient_model <- xgb.train(data =grad, nrounds=500, params=list(objective="binary:logistic", max_depth=2,learning_rate=.05),verbose=0)
+  #predict in group 'n'
+  pred_grad <- predict(gradient_model, x_val[group==n,])
+  #anything above 0.5 predicts 1, anything below 0.5 predicts 0
+  pred_class <- ifelse(pred_grad >= 0.5, 1, 0)
+  #error rate
+  grad_kmer[n] <- mean(pred_class != y_val[group == n])
+}
+mean(grad_kmer)
+```
+The error rate is 25.05%, worse than previous models. The model with the smallest error rate so far is the adaptive boosting.
+
+## Using the testing data on the 'best' model (Adaptive boosting)
+
+```{r}
+test_model <- predict(bag_model, test[,2:39], type="class")$class
+sum(test_model!=test$Gallstone.Status)/dim(test)[1]
+```
+Even in our best model, the error rate is 25%.

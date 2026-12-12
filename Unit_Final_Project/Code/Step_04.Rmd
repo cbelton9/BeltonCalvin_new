@@ -1,0 +1,358 @@
+---
+title: "Step_04"
+output: html_document
+date: "2026-12-11"
+---
+# CREATE BINARY AGE CLASSIFICATIONS
+
+```{r}
+cat("\n====================================\n")
+cat("CREATING BINARY AGE GROUPS\n")
+cat("====================================\n")
+
+obs_new <- obs
+
+obs_new$age_group <- ifelse(
+  obs_new$age == "1m",
+  "1_month",
+  "older_than_1_month"
+)
+
+# Add age_group to AnnData
+amuscle$obs[["age_group"]] <- obs_new$age_group
+```
+
+# Recreate training and testing datasets
+
+```{r}
+train_data <- amuscle$`__getitem__`(
+  reticulate::tuple(train_idx)
+)
+
+test_data <- amuscle$`__getitem__`(
+  reticulate::tuple(test_idx)
+)
+
+cat("\nTraining age groups:\n")
+print(table(py_to_r(train_data$obs[["age_group"]])))
+
+cat("\nTesting age groups:\n")
+print(table(py_to_r(test_data$obs[["age_group"]])))
+```
+
+# TRAIN MODEL 3: PRETRAINED BINARY CLASSIFICATION
+
+```{r}
+cat("\n====================================\n")
+cat("TRAINING MODEL 3: BINARY AGE GROUPS\n")
+cat("====================================\n")
+
+set.seed(69)
+
+sims_age_model <- sims$SIMS(
+  data = train_data,
+  class_label = "age_group",
+  batch_size = 64L,
+  virtual_batch_size = 32L
+)
+```
+
+# Load pretrained weights
+
+```{r}
+sims_age_model$load_pretrainer(checkpoint_path)
+```
+
+# Fine-tune model
+
+```{r}
+sims_age_model$setup_trainer(
+  accelerator = "cpu",
+  devices = 1L,
+  max_epochs = 10L,
+  log_every_n_steps = 10L
+)
+
+sims_age_model$train()
+```
+
+# Predictions
+
+```{r}
+
+predictions_age <- sims_age_model$predict(test_data)
+
+agegroup_results <- evaluate_model(
+  actual = py_to_r(test_data$obs[["age_group"]]),
+  predicted = py_to_r(predictions_age$pred_0),
+  plot_title = "SIMS 4.0 Binary Age Classification",
+  output_file = "../Results/heatmap_agegroup.png"
+)
+
+```
+
+# Save evaluation results
+
+```{r}
+saveRDS(
+  agegroup_results,
+  "../Results/agegroup_evaluation.rds"
+)
+```
+
+# Select 100 cells per age group
+```{r}
+cat("\n====================================\n")
+cat("EXPLAINABILITY: BINARY AGE CLASSIFICATIONS\n")
+cat("====================================\n")
+
+set.seed(69)
+
+# Extract observation metadata
+test_obs <- reticulate::py_to_r(test_data$obs)
+
+# Extract binary age labels
+age_labels <- as.character(test_obs$age_group)
+
+# Select up to 100 cells per age group
+explain_idx <- unlist(
+  lapply(
+    split(seq_along(age_labels), age_labels),
+    function(x) sample(x, min(100, length(x)))
+  ),
+  use.names = FALSE
+)
+
+cat("\nSelected cells:", length(explain_idx), "\n")
+
+cat("\nCells selected per age group:\n")
+print(table(age_labels[explain_idx]))
+
+# Subset AnnData
+explain_data <- test_data$`__getitem__`(
+  reticulate::tuple(as.integer(explain_idx - 1L))
+)
+```
+
+# Generate explainability matrix
+
+```{r}
+cat("\nGenerating SIMS explainability matrix...\n")
+
+explainability_result <- sims_age_model$explain(explain_data)
+
+# Extract explanation matrix
+explainability_matrix <- reticulate::py_to_r(
+  explainability_result[[1]]
+)
+
+explainability_matrix <- as.matrix(explainability_matrix)
+
+# Retrieve gene names
+gene_names <- as.character(
+  reticulate::py_to_r(sims_age_model$model$genes)
+)
+
+# Check dimensions
+if (ncol(explainability_matrix) != length(gene_names)) {
+  stop("Explanation matrix and gene names have different dimensions.")
+}
+
+# Assign gene names
+colnames(explainability_matrix) <- gene_names
+
+cat("Explainability matrix dimensions:",
+    dim(explainability_matrix), "\n")
+```
+
+# Calculate overall gene importance
+
+```{r}
+gene_importance <- data.frame(
+  gene = gene_names,
+  importance = colMeans(
+    explainability_matrix,
+    na.rm = TRUE
+  )
+)
+
+# Rank genes
+gene_importance <- gene_importance %>%
+  arrange(desc(importance))
+
+# Save results
+write.csv(
+  gene_importance,
+  "../Results/SIMS_binary_gene_importance.csv",
+  row.names = FALSE
+)
+
+# Display top 20 genes
+head(gene_importance, 20)
+```
+
+# Calculate gene importance separately for each age group
+
+```{r}
+# Obtain age labels for explanation cells
+explain_obs <- reticulate::py_to_r(explain_data$obs)
+
+age_labels <- as.character(explain_obs$age_group)
+
+# Calculate gene importance separately for each age group
+age_importance <- do.call(
+  rbind,
+  lapply(unique(age_labels), function(age_group) {
+
+    idx <- which(age_labels == age_group)
+
+    importance <- colMeans(
+      explainability_matrix[idx, , drop = FALSE],
+      na.rm = TRUE
+    )
+
+    data.frame(
+      age_group = age_group,
+      gene = gene_names,
+      importance = as.numeric(importance)
+    )
+  })
+)
+
+# Select top 20 genes per age group
+top_genes_by_age <- age_importance %>%
+  group_by(age_group) %>%
+  slice_max(
+    importance,
+    n = 20,
+    with_ties = FALSE
+  ) %>%
+  arrange(age_group, desc(importance))
+
+print(top_genes_by_age)
+
+# Save results
+write.csv(
+  top_genes_by_age,
+  "../Results/SIMS_binary_top_genes_by_age.csv",
+  row.names = FALSE
+)
+```
+
+# Visualize the 20 most influential genes overall
+
+```{r}
+top_20_overall <- gene_importance %>%
+  slice_max(
+    importance,
+    n = 20,
+    with_ties = FALSE
+  )
+
+twenty_important_genes <- ggplot(
+  top_20_overall,
+  aes(
+    x = reorder(gene, importance),
+    y = importance
+  )
+) +
+
+  geom_col(fill = "steelblue") +
+
+  coord_flip() +
+
+  labs(
+    title = "Top 20 SIMS Important Genes - Binary Age Classification",
+    x = "Gene",
+    y = "Average SIMS importance"
+  ) +
+
+  theme_minimal()
+
+# Save plot
+ggsave(
+  filename = "../Results/SIMS_binary_twenty_important_genes.png",
+  plot = twenty_important_genes,
+  width = 6,
+  height = 4,
+  units = "in",
+  dpi = 300
+)
+```
+
+# Visualize the top genes by binary age group
+
+```{r}
+important_genes <- ggplot(
+  top_genes_by_age,
+  aes(
+    x = tidytext::reorder_within(gene, importance, age_group),
+    y = importance,
+    fill = age_group
+  )
+) +
+
+  geom_col(show.legend = FALSE) +
+
+  coord_flip() +
+
+  facet_wrap(
+    ~ age_group,
+    scales = "free"
+  ) +
+
+  tidytext::scale_x_reordered() +
+
+  labs(
+    title = "Top SIMS Genes by Binary Age Group",
+    x = "Gene",
+    y = "Average SIMS importance"
+  ) +
+
+  theme_minimal()
+
+# Save plot
+ggsave(
+  filename = "../Results/SIMS_binary_important_genes.png",
+  plot = important_genes,
+  width = 10,
+  height = 8,
+  units = "in",
+  dpi = 300
+)
+```
+
+# Save explainability results
+
+```{r}
+saveRDS(
+  list(
+    overall_importance = gene_importance,
+    age_importance = age_importance,
+    top_genes_by_age = top_genes_by_age,
+    explainability_matrix = explainability_matrix
+  ),
+  "../Results/SIMS_binary_age_explainability.rds"
+)
+
+cat("\n====================================\n")
+cat("BINARY AGE EXPLAINABILITY COMPLETED\n")
+cat("====================================\n")
+```
+
+
+# Save trained model
+```{r}
+saveRDS(
+  list(
+    model = sims_age_model,
+    test_data = test_data,
+    train_donors = train_donors,
+    test_donors = test_donors
+  ),
+  "../Results/SIMS_muscle_agegroup_model.rds"
+)
+
+cat("\nMODEL 3 TRAINED AND SAVED SUCCESSFULLY\n")
+```
+

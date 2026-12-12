@@ -1,0 +1,8 @@
+Add some text the file and save it.
+
+Make another change to test.txt and commit and push it.
+
+Hi Calvin! - Jake
+HI!!!!!!
+Line 7 is where I'm adding a conflict
+Actually Line 8

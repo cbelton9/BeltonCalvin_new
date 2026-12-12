@@ -1,0 +1,21 @@
+# Large datasets
+*.h5ad
+*.parquet
+*.csv
+*.zip
+
+# Machine learning models
+*.pkl
+*.joblib
+*.h5
+*.keras
+*.pt
+*.pth
+
+# Python temporary files
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/

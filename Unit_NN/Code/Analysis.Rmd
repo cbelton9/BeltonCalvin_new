@@ -1,0 +1,106 @@
+---
+title: "Workflow_Analysis"
+output: html_document
+date: "2026-10-29"
+---
+
+I'm currently working on a WGCNA (Weighted gene co-expression network analysis) for RNA-sequencing data, so I figured I would kill two birds with one stone here.
+# Day 1
+# Setup
+
+```{r}
+library(reticulate)
+install_python("3.11")
+
+library('keras3')
+use_backend('torch')
+
+py_require(
+  packages = c("tensorflow", "keras"),
+  python_version = "3.11",
+  action = "set"
+)
+
+py_install(
+  packages = c("torch", "torchvision", "torchaudio"),
+  pip = TRUE
+)
+```
+
+## Load in data
+
+The normalized joint data is taken from my previous analysis (which has at least five other steps, so forgive me for not having it here).
+
+```{r}
+fashion_train <- read.csv(file.path("../Data/fashion-mnist_train.csv"))
+fashion_test <- read.csv(file.path("../Data/fashion-mnist_test.csv"))
+```
+
+Check dimensions
+```{r}
+dim(fashion_train)
+
+dim(fashion_test)
+```
+I need to reshape (as matrix) and rescale them next
+```{r}
+# Extract labels
+fashion_train_labels <- fashion_train[, 1]
+# Extract pixel values
+fashion_train_images <- fashion_train[, -1]
+# Convert to matrix
+fash <- as.matrix(fashion_train_images)
+# Test data
+fashion_test_labels <- fashion_test[, 1]
+fashion_test_images <- as.matrix(fashion_test[, -1])
+
+fash <- fash / 255
+fashion_test_images <- fashion_test_images / 255
+```
+
+Check dimensions
+```{r}
+dim(fash)
+dim(fashion_test_images)
+```
+Create model
+```{r}
+model <- keras_model_sequential(input_shape = c(784)) %>%
+  layer_dense(units = 256, activation = "relu") %>%
+  layer_dropout(rate = 0.4) %>%
+  layer_dense(units = 128, activation = "relu") %>%
+  layer_dropout(rate = 0.3) %>%
+  layer_dense(units = 10, activation = "softmax")
+```
+
+## Check with summary(). 
+This looks appropriate.
+```{r}
+model$summary()
+```
+## Compile the model
+```{r}
+model %>% compile(
+  loss = "sparse_categorical_crossentropy",
+  optimizer = optimizer_rmsprop(),
+  metrics = c("accuracy")
+)
+```
+
+## Fit the model
+```{r}
+history <- model %>% fit(
+  x = fash,
+  y = fashion_train_labels,
+  epochs = 30,batch_size = 128,
+  validation_split = 0.2
+)
+```
+
+```{r}
+plot(history)
+```
+
+```{r}
+history
+```

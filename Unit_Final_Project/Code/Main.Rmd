@@ -1,0 +1,54 @@
+---
+title: "Main"
+output: html_document
+date: "2026-12-11"
+---
+
+```{r}
+cat("\nSTARTING SIMS PROJECT\n")
+```
+
+
+# STEP 1: Data setup
+```{r, step1-setup}
+cat("\nSTEP 1: DATA SETUP\n")
+
+rmarkdown::render("Step_01.Rmd")
+```
+
+
+# STEP 2: Scratch model
+
+```{r, step2-scratch}
+cat("\nSTEP 2: SCRATCH MODEL\n")
+
+rmarkdown::render("Step_02.Rmd")
+```
+
+# STEP 3: Six-age pretrained model
+
+```{r,step3-pretrain}
+cat("\nSTEP 3: PRETRAINED SIX-AGE MODEL\n")
+
+rmarkdown::render("Step_03.Rmd")
+```
+
+# STEP 4: Binary age model
+
+```{r,step4-binary}
+cat("\nSTEP 4: BINARY AGE MODEL\n")
+
+rmarkdown::render("Step_04.Rmd")
+```
+
+
+
+
+```{r}
+cat("\n====================================\n")
+cat("ALL MODELS COMPLETED SUCCESSFULLY\n")
+cat("====================================\n")
+
+print(list.files("Results"))
+```
+

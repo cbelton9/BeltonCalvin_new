@@ -1,0 +1,295 @@
+---
+title: "MyRegressionTrees"
+format: html
+editor: visual
+---
+
+# Setting up
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(rpart)
+library(rpart.plot)
+library(ggplot2)
+library(randomForest)
+```
+
+## Load and Clean Data
+
+### **Clean and reshape datasets**
+
+Due to how the data was originally collected, the datasets need to be reshapen before it can be effectively analyzed.
+
+## Read in dataset
+
+```{r}
+life <- read.csv("../Data/Life_Expectancy_Data.csv")
+```
+
+## Explore data
+
+```{r}
+dim(life)
+```
+
+There are 21 potential predictors for Life Expectancy (some of these may not be useful or are redundant.
+
+```{r}
+head(life)
+```
+
+```{r}
+colSums(is.na(life))
+```
+
+```{r}
+unique(life$Year)
+```
+
+```{r}
+unique(life$Country)
+```
+
+### Filter out rows with NA values
+
+Also, filter out rows that aren't useful. Country isn't a useful predictor to regress against here. Year isn't specifically important for Life Expectancy, it's just showing when the data was collected
+
+```{r}
+life <- na.omit(life)
+life <- subset(life, select = c(-Country, -Year))
+```
+
+## Histograms
+
+### Life Expectancy
+
+```{r}
+ggplot(life, aes(x = Life.expectancy, fill = factor(Status))) +
+  geom_histogram(alpha = 0.5, position = "identity") +
+  scale_fill_manual(values = c("Developed" = "blue","Developing" = "red"))
+```
+
+### Adult Mortality
+
+```{r}
+ggplot(life, aes(x = Adult.Mortality, fill = factor(Status))) +
+  geom_histogram(alpha = 0.5, position = "identity") +
+  scale_fill_manual(values = c("Developed" = "blue","Developing" = "red"))
+```
+
+### BMI
+
+```{r}
+ggplot(life, aes(x = BMI, fill = factor(Status))) +
+  geom_histogram(alpha = 0.5, position = "identity") +
+  scale_fill_manual(values = c("Developed" = "blue","Developing" = "red"))
+```
+
+### Alcohol
+
+```{r}
+ggplot(life, aes(x = Alcohol, fill = factor(Status))) +
+  geom_histogram(alpha = 0.5, position = "identity") +
+  scale_fill_manual(values = c("Developed" = "blue","Developing" = "red"))
+```
+
+## Correlation
+
+```{r}
+ggplot(life, aes(infant.deaths, GDP,color = Status)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c("blue","red")) +
+  theme_minimal() +
+  labs(
+    title = "Correlation:Infant Deaths and GDP",
+    x = "Infant Deaths",
+    y = "GDP",
+    color = "Status"
+  )
+```
+
+```{r}
+ggplot(life, aes(Polio, Hepatitis.B,color = Status)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c("blue","red")) +
+  theme_minimal() +
+  labs(
+    title = "Correlation:Polio and Hepatitis.B",
+    x = "Polio",
+    y = "Hepatitis.B",
+    color = "Status"
+  )
+```
+
+# Classify validation and testing data
+
+```{r}
+set.seed(69)
+permutation <- life[sample(dim(life)[1], dim(life)[1], replace = F),]
+validation <- permutation[1:floor(.75 * dim(life)[1]),]
+test <- permutation[(floor(.75*dim(life)[1])+1):dim(life)[1],]
+```
+
+## Simple CART
+
+```{r}
+simp <- rpart(Life.expectancy ~ ., data = validation, method = "anova")
+```
+
+CART visualization
+
+```{r}
+rpart.plot(simp, extra = 101)
+```
+
+### Prediction error for simple CART
+
+```{r}
+simp_pred <- predict(simp)
+sqrt(mean((simp_pred-validation$Life.expectancy)^2)) #rmse
+
+sd(validation$Life.expectancy) #for comparison
+1-sum((simp_pred-validation$Life.expectancy)^2)/ + 
+  sum((validation$Life.expectancy-mean(validation$Life.expectancy))^2) #R squared
+```
+
+Simp's predictions are off by around 3.03 years (RMSE). Life expectancy's standard deviation is 8.78 years. Simp explains approximately 88.11% of the variation in life expectancy
+
+### Simple CART cross-validation
+
+```{r}
+numgp <- 10
+gp <- rep(1:numgp, length.out=dim(validation)[1])
+xerrs_d<-NA*numeric(numgp)
+
+for (counter in 1:numgp)
+{
+  simp_cross <- rpart(Life.expectancy ~ ., data =validation[gp!=counter,], method="anova")
+  simp_pred <- predict(simp_cross,validation[gp==counter,])
+  xerrs_d[counter] <- sqrt(mean((simp_pred-validation$Life.expectancy[gp==counter])^2))
+}
+mean(xerrs_d)
+```
+
+## Full CART
+
+```{r}
+full <- rpart(Life.expectancy ~ ., data = validation, method = "anova", control=rpart.control(cp=0,minsplit=2))
+```
+
+### Plot full CART
+
+```{r}
+rpart.plot(full, extra = 101)
+```
+
+### Prediction Error for full CART
+
+```{r}
+full_pred <- predict(full)
+sqrt(mean((full_pred-validation$Life.expectancy)^2)) #rmse
+
+sd(validation$Life.expectancy) #for comparison
+1-sum((full_pred-validation$Life.expectancy)^2)/ + 
+  sum((validation$Life.expectancy-mean(validation$Life.expectancy))^2) #R squared
+```
+
+## Full CART cross-validation
+
+```{r}
+xerrs_e<-NA*numeric(numgp)
+
+for (counter in 1:numgp)
+{
+  full_cross <- rpart(Life.expectancy ~ ., data =validation[gp!=counter,], method="anova", control=rpart.control(cp=0,minsplit=2))
+  full_pred <- predict(full_cross,validation[gp==counter,])
+  xerrs_e[counter] <- sqrt(mean((full_pred-validation$Life.expectancy[gp==counter])^2))
+}
+mean(xerrs_e)
+```
+
+### Is the out-of-sample rmse higher or lower than the within sample rmse for each model?
+
+The out-of-sample rmse is higher than the within sample rmse for each model.
+
+### Which model is better within-sample, and which model is better out-of-sample?
+
+The full cart is both better out-of-sample and within-sample.
+
+### What does this tell you about over-fitting?
+
+Obviously the full cart is overfitted. But it appears to be better fitted to the modell than the simple cart.
+
+## Random forest
+
+```{r}
+m_forest <- randomForest(Life.expectancy ~ ., data = validation, ntree = 1000)
+print(m_forest$mtry)
+print(m_forest)
+```
+
+```{r}
+plot(m_forest)
+```
+
+### Random forest cross-validation
+
+```{r}
+forest_kmer <- NA*numeric(numgp)
+
+for (counter in 1:numgp)
+{
+  tree_model <- randomForest(Life.expectancy ~ ., validation[gp!=counter,], ntree = 1000)
+  # prediction values
+  pred_tree <- predict(tree_model, validation[gp==counter,])
+  forest_kmer[counter] <- sqrt(mean((pred_tree-validation$Life.expectancy[gp==counter])^2))
+}
+mean(forest_kmer)
+```
+
+## Fit multiple linear regression
+
+```{r}
+lin <- lm(Life.expectancy ~ ., data = validation)
+```
+
+### lm cross-validation
+
+```{r}
+lm_kmer <- NA*numeric(numgp)
+
+for (counter in 1:numgp)
+{
+  lin_model <- lm(Life.expectancy ~ ., data = validation)
+  # prediction values
+  pred_lm <- predict(lin_model, validation[gp==counter,])
+  lm_kmer[counter] <- sqrt(mean((pred_lm-validation$Life.expectancy[gp==counter])^2))
+}
+mean(lm_kmer)
+```
+
+### How do the tree-based methods compare to the linear regression?
+
+The tree-based methods are better than the linear regression.
+
+## Evaluate your best model (random forest) on the testing data
+
+```{r}
+test_model <- predict(m_forest, test[, setdiff(names(test), "Life.expectancy")], type="response")
+sqrt(mean((test_model - test$Life.expectancy)^2)) #rmse
+1-sum((test_model-test$Life.expectancy)^2)/ + 
+  sum((test$Life.expectancy-mean(test$Life.expectancy))^2) #R squared
+```
+
+### 
+
+### Make a predicted-against-observed plot
+
+```{r}
+observed <- test$Life.expectancy
+predicted <- as.numeric(test_model)
+plot(observed, predicted,xlab = "Observed Life Expectancy",ylab = "Predicted Life Expectancy",main = "Predicted vs Observed (Test Data)",pch = 19, col = "steelblue")
+```

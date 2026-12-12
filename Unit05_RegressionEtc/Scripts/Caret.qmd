@@ -1,0 +1,243 @@
+---
+title: "Caret"
+format: html
+editor: visual
+---
+
+# Load packages
+
+```{r}
+library(caret)
+
+#install.packages("remotes")
+
+#remotes::install_github("RS-eco/traitdata")
+
+data("pantheria", package = "traitdata")
+
+```
+
+## Load in dataset
+
+```{r}
+age <- pantheria
+```
+
+## Explore data
+
+```{r}
+dim(age)
+```
+
+There are 54 potential predictors for Maximum Longevity.
+
+```{r}
+head(age)
+```
+
+There are many columns with most of the values missing, and some columns that aren't useful as predictors. We need to be careful in how we pick and choose how to assemble this dataset.
+
+```{r}
+colSums(is.na(age))
+```
+
+```{r}
+age <- subset(age, select = c(AdultBodyMass_g,AdultHeadBodyLen_mm,MaxLongevity_m,GR_Area_km2,GR_MaxLat_dd,GR_MinLat_dd,GR_MidRangeLat_dd, GR_MaxLong_dd,GR_MinLong_dd,GR_MidRangeLong_dd,HuPopDen_Min_n.km2,HuPopDen_Mean_n.km2,HuPopDen_5p_n.km2,HuPopDen_Change,Precip_Mean_mm,Temp_Mean_01degC,AET_Mean_mm,PET_Mean_mm))
+```
+
+```{r}
+age <- na.omit(age)
+```
+
+## Split data
+
+```{r}
+set.seed(69)
+permutation <- age[sample(dim(age)[1], dim(age)[1], replace = F),]
+validation <- permutation[1:floor(.75 * dim(age)[1]),]
+test <- permutation[(floor(.75*dim(age)[1])+1):dim(age)[1],]
+```
+
+# Testing various models
+
+## Set training controls
+
+```{r}
+tc <- trainControl(method = "cv", number = 10)
+```
+
+## Pick 3 models you have not seen before
+
+## KNN model
+
+15 is a sensible number for tuneLength here. I will be using RMSE throughout to determine the 'best-fitting' model (since this is a regression question.
+
+This is an appropriate model for a regression problem.
+
+```{r}
+modelLookup(model = "knn")
+## 1 parameter, k
+m_knn<-train(MaxLongevity_m~.,data=validation,method="knn",trControl=tc,tuneLength=15,preProcess=c("center","scale"))
+```
+
+```{r}
+m_knn$results[,1:5]
+m_knn$bestTune
+min(m_knn$results$RMSE)
+```
+
+## Partial least square
+
+I tested a few different tuneLengths, and 15 also seems to be a sensible number here.
+
+This is an appropriate model for a regression problem.
+
+```{r}
+modelLookup(model = "pls")
+## 1 parameter, ncomp
+m_square <- train(MaxLongevity_m~.,data= validation,method="pls",trControl=tc,tuneLength=15)
+```
+
+### Results
+
+```{r}
+m_square$results[,1:5]
+m_square$bestTune
+min(m_square$results$RMSE)
+```
+
+## Support Vector Regression
+
+Since svm has 2 parameters, using a smaller tuneLength of 10 at this point of the process is appropriate.
+
+This is an appropriate model for a regression problem.
+
+```{r}
+modelLookup(model = "svmRadial")
+## 2 parameters, sigma & C
+m_svm <- train(MaxLongevity_m~.,data= validation,method="svmRadial",trControl=tc, tuneLength=10)
+```
+
+### Results
+
+```{r}
+m_svm$results[,1:5]
+m_svm$bestTune
+min(m_svm$results$RMSE)
+```
+
+## Fit all the models with cross validation, using a for loop
+
+Using random forest and bagging as our 'old' models
+
+```{r}
+set.seed(69)
+folds <- createFolds(validation$MaxLongevity_m, k=10,returnTrain=TRUE)
+tc <- trainControl(method="cv", number=10, index=folds)
+model_names <- c("knn","pls","svmRadial","rf","treebag")
+n_params <- sapply(model_names, function(x) {nrow(modelLookup(x))})
+print(n_params)
+tune_sizes <- round(25^(1/n_params))
+print(tune_sizes)
+
+fitted <- list()
+for (m in seq_along(model_names))
+{
+  model <- model_names[m]
+  cat("\nFitting", model, "-", m, "of", length(model_names), "\n")
+  set.seed(69)
+  #scale parameters with necessary models
+  preprocessing <- if (model %in% c("knn", "svmRadial")) {
+    c("center", "scale")
+  } else {
+    NULL
+  }
+  fit <- train(MaxLongevity_m ~ .,data = validation,method = model,trControl = tc,
+tuneLength = tune_sizes[m],metric = "RMSE",preProcess = preprocessing)
+  fitted[[model]] <- fit
+}
+```
+
+## Compile a small data frame with the best cross-validated results of each model (RMSE and RMSE SD)
+
+```{r}
+results <- data.frame()
+
+for (model in model_names) {
+  
+  fit <- fitted[[model]]
+  res <- fit$results
+  
+  best_idx <- which.min(res$RMSE)
+  best <- res[best_idx, , drop = FALSE]
+  
+  results <- rbind(
+    results,
+    data.frame(
+      Model = model,
+      Best_RMSE = as.numeric(best$RMSE),
+      RMSE_SD = as.numeric(best$RMSESD)
+    )
+  )
+}
+
+print(results)
+```
+
+## Pick your best model, use a larger tuning grid
+
+The best model for this is random forest
+
+```{r}
+set.seed(69)
+
+# Number of predictor variables
+p <- ncol(validation) - 1
+
+# Create a larger tuning grid for mtry
+rf_grid <- expand.grid(mtry = unique(pmax(1, pmin(p, round(seq(1, p, length.out = min(50, p)))))))
+
+print(rf_grid)
+
+# Fit random forest using the expanded grid
+set.seed(69)
+
+rf_model <- train(MaxLongevity_m ~ .,data = validation,method = "rf",trControl = tc,tuneGrid = rf_grid,metric = "RMSE",ntree = 1000,importance = TRUE)
+
+print(rf_model)
+print(rf_model$bestTune)
+
+best_row <- rf_model$results[which.min(rf_model$results$RMSE),,drop = FALSE]
+
+cat("Best mtry:", rf_model$bestTune$mtry, "\n")
+cat("Best CV RMSE:", best_row$RMSE, "\n")
+cat("RMSE standard deviation:", best_row$RMSESD, "\n")
+
+```
+
+### Note whether the extra effort actually improved the cross-validated performance by more than it's sd.
+
+### This 'extra effort' does not improve the cross-validation by more than it's sd. Somehow, this run is actually worse than the previous run.
+
+## Test you best model on the testing data
+
+```{r}
+test_model <- predict(rf_model, test[, setdiff(names(test), "MaxLongevity_m")])
+sqrt(mean((test_model - test$MaxLongevity_m)^2))
+```
+
+## Predicted-against-observed plot
+
+```{r}
+observed <- test$MaxLongevity_m
+predicted <- as.numeric(test_model)
+plot(observed, predicted,xlab = "Observed Maximum Longevity",ylab = "Predicted Maximum Longevity",main = "Predicted vs Observed (Test Data)",pch = 19, col = "steelblue")
+```
+
+### Is the test performance in line with the cross-validated performance?
+
+### The test performs similarly to the cross-validated performance, which also means it didn't perform particularly well.
+
+### What does that mean?
+
+### Our cross-validated data was effective at giving us a similar result as our test data, which is great. The fact it did not very effectively predict maximum longevity was not very surprising, this is a hard thing to predict.

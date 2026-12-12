@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Caret</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="Caret_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Caret_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="Caret_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="Caret_files/libs/quarto-html/popper.min.js"></script>
+<script src="Caret_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Caret_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Caret_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Caret_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Caret_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Caret_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Caret_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Caret</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="load-packages" class="level1">
+<h1>Load packages</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(caret)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: ggplot2</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: lattice</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">#install.packages("remotes")</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">#remotes::install_github("RS-eco/traitdata")</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"pantheria"</span>, <span class="at">package =</span> <span class="st">"traitdata"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="load-in-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="load-in-dataset">Load in dataset</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>age <span class="ot">&lt;-</span> pantheria</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="explore-data" class="level2">
+<h2 class="anchored" data-anchor-id="explore-data">Explore data</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(age)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5510   55</code></pre>
+</div>
+</div>
+<p>There are 54 potential predictors for Maximum Longevity.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(age)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         Order    Family   Genus     Species ActivityCycle AdultBodyMass_g
+1 Artiodactyla Camelidae Camelus dromedarius             3       492714.47
+2    Carnivora   Canidae   Canis     adustus             1        10392.49
+3    Carnivora   Canidae   Canis      aureus             2         9658.70
+4    Carnivora   Canidae   Canis     latrans             2        11989.10
+5    Carnivora   Canidae   Canis       lupus             2        31756.51
+6 Artiodactyla   Bovidae     Bos   frontalis             2       800143.05
+  AdultForearmLen_mm AdultHeadBodyLen_mm AgeatEyeOpening_d AgeatFirstBirth_d
+1                 NA                  NA                NA           1651.62
+2                 NA              745.32                NA                NA
+3                 NA              827.53              7.50                NA
+4                 NA              872.39             11.94            365.00
+5                 NA             1055.00             14.01            547.50
+6                 NA             2700.00                NA                NA
+  BasalMetRate_mLO2hr BasalMetRateMass_g DietBreadth DispersalAge_d
+1             40293.0             407000           3             NA
+2                  NA                 NA           6         329.99
+3                  NA                 NA           6             NA
+4              3699.0              10450           1         255.00
+5             11254.2              33100           1         180.00
+6                  NA                 NA           3             NA
+  GestationLen_d HabitatBreadth HomeRange_km2 HomeRange_Indiv_km2
+1         386.51              1        196.32                  NA
+2          65.00              1          1.01                1.01
+3          61.24              1          2.95                3.13
+4          61.74              1         18.88               19.91
+5          63.50              1        159.86               43.13
+6         273.75             NA            NA                  NA
+  InterbirthInterval_d LitterSize LittersPerYear MaxLongevity_m
+1               614.41       0.98              1          480.0
+2                   NA       4.50             NA          137.0
+3               365.00       3.74             NA          192.0
+4               365.00       5.72             NA          262.0
+5               365.00       4.98              2          354.0
+6               403.02       1.22              1          314.4
+  NeonateBodyMass_g NeonateHeadBodyLen_mm PopulationDensity_n.km2
+1          36751.19                    NA                    0.98
+2                NA                    NA                    0.74
+3            211.82                    NA                    0.22
+4            200.01                    NA                    0.25
+5            412.31                    NA                    0.01
+6          22977.05                    NA                    0.54
+  PopulationGrpSize SexualMaturityAge_d SocialGrpSize TeatNumber Terrestriality
+1                11             1947.94            10         NA              1
+2                NA              249.88            NA          8              1
+3                NA              371.23            NA          8              1
+4                NA              372.90            NA          8              1
+5                NA              679.37            NA          9              1
+6                NA              610.97            40         NA             NA
+  TrophicLevel WeaningAge_d WeaningBodyMass_g WeaningHeadBodyLen_mm
+1            1       389.38                NA                    NA
+2            2        52.89                NA                    NA
+3            2        61.30                NA                    NA
+4            3        43.71                NA                    NA
+5            3        44.82                NA                    NA
+6            1       186.67                NA                    NA
+                                               References AdultBodyMass_g_EXT
+1     511;543;719;1274;1297;1594;1654;1822;1848;2655;3044                  NA
+2                         542;543;730;1113;1297;1573;2655                  NA
+3                         543;679;730;1113;1297;1573;2655                  NA
+4                367;542;543;730;1113;1297;1573;1822;2655                  NA
+5 367;542;543;730;1015;1052;1113;1297;1573;1594;2338;2655                  NA
+6                511;543;730;899;1297;1525;1848;2655;2986                  NA
+  LittersPerYear_EXT NeonateBodyMass_g_EXT WeaningBodyMass_g_EXT GR_Area_km2
+1                 NA                    NA                    NA          NA
+2                 NA                    NA                    NA    10581413
+3                1.1                    NA                    NA    25739527
+4                1.1                    NA                    NA    17099094
+5                 NA                    NA                    NA    50803440
+6                 NA                    NA                    NA     2294332
+  GR_MaxLat_dd GR_MinLat_dd GR_MidRangeLat_dd GR_MaxLong_dd GR_MinLong_dd
+1           NA           NA                NA            NA            NA
+2        16.72       -28.73             -6.00         43.55        -17.53
+3        47.00        -4.71             21.14        108.54        -17.05
+4        71.39         8.02             39.70        -67.07       -168.12
+5        83.27        11.48             47.38        179.65       -171.84
+6        28.01         2.86             15.43        108.68         73.55
+  GR_MidRangeLong_dd HuPopDen_Min_n.km2 HuPopDen_Mean_n.km2 HuPopDen_5p_n.km2
+1                 NA                 NA                  NA                NA
+2              13.00                  0               35.20                 1
+3              45.74                  0               79.29                 0
+4            -117.60                  0               27.27                 0
+5               3.90                  0               37.87                 0
+6              91.12                  1              152.67                 8
+  HuPopDen_Change Precip_Mean_mm Temp_Mean_01degC AET_Mean_mm PET_Mean_mm
+1              NA             NA               NA          NA          NA
+2            0.14          90.75           236.51      922.90     1534.40
+3            0.10          44.61           217.23      438.02     1358.98
+4            0.06          53.03            58.18      503.02      728.37
+5            0.04          34.79             4.82      313.33      561.11
+6            0.09         145.21           229.71     1053.45     1483.02
+    scientificNameStd
+1 Camelus dromedarius
+2       Canis adustus
+3        Canis aureus
+4       Canis latrans
+5         Canis lupus
+6       Bos frontalis</code></pre>
+</div>
+</div>
+<p>There are many columns with most of the values missing, and some columns that aren’t useful as predictors. We need to be careful in how we pick and choose how to assemble this dataset.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(age))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                  Order                  Family                   Genus 
+                      0                       0                       0 
+                Species           ActivityCycle         AdultBodyMass_g 
+                      0                    3789                    1874 
+     AdultForearmLen_mm     AdultHeadBodyLen_mm       AgeatEyeOpening_d 
+                   4544                    3537                    5034 
+      AgeatFirstBirth_d     BasalMetRate_mLO2hr      BasalMetRateMass_g 
+                   5065                    4906                    4906 
+            DietBreadth          DispersalAge_d          GestationLen_d 
+                   3287                    5366                    4148 
+         HabitatBreadth           HomeRange_km2     HomeRange_Indiv_km2 
+                   2692                    4803                    4884 
+   InterbirthInterval_d              LitterSize          LittersPerYear 
+                   4815                    3008                    4616 
+         MaxLongevity_m       NeonateBodyMass_g   NeonateHeadBodyLen_mm 
+                   4497                    4425                    5284 
+PopulationDensity_n.km2       PopulationGrpSize     SexualMaturityAge_d 
+                   4554                    5122                    4459 
+          SocialGrpSize              TeatNumber          Terrestriality 
+                   4803                    4869                    2780 
+           TrophicLevel            WeaningAge_d       WeaningBodyMass_g 
+                   3287                    4346                    5023 
+  WeaningHeadBodyLen_mm              References     AdultBodyMass_g_EXT 
+                   5463                    1250                    5116 
+     LittersPerYear_EXT   NeonateBodyMass_g_EXT   WeaningBodyMass_g_EXT 
+                   5116                    5486                    5485 
+            GR_Area_km2            GR_MaxLat_dd            GR_MinLat_dd 
+                    748                     748                     748 
+      GR_MidRangeLat_dd           GR_MaxLong_dd           GR_MinLong_dd 
+                    748                     748                     748 
+     GR_MidRangeLong_dd      HuPopDen_Min_n.km2     HuPopDen_Mean_n.km2 
+                    748                     748                     748 
+      HuPopDen_5p_n.km2         HuPopDen_Change          Precip_Mean_mm 
+                    748                     791                     883 
+       Temp_Mean_01degC             AET_Mean_mm             PET_Mean_mm 
+                    883                    1111                    1111 
+      scientificNameStd 
+                      0 </code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>age <span class="ot">&lt;-</span> <span class="fu">subset</span>(age, <span class="at">select =</span> <span class="fu">c</span>(AdultBodyMass_g,AdultHeadBodyLen_mm,MaxLongevity_m,GR_Area_km2,GR_MaxLat_dd,GR_MinLat_dd,GR_MidRangeLat_dd, GR_MaxLong_dd,GR_MinLong_dd,GR_MidRangeLong_dd,HuPopDen_Min_n.km2,HuPopDen_Mean_n.km2,HuPopDen_5p_n.km2,HuPopDen_Change,Precip_Mean_mm,Temp_Mean_01degC,AET_Mean_mm,PET_Mean_mm))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>age <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(age)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="split-data" class="level2">
+<h2 class="anchored" data-anchor-id="split-data">Split data</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">69</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>permutation <span class="ot">&lt;-</span> age[<span class="fu">sample</span>(<span class="fu">dim</span>(age)[<span class="dv">1</span>], <span class="fu">dim</span>(age)[<span class="dv">1</span>], <span class="at">replace =</span> F),]</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>validation <span class="ot">&lt;-</span> permutation[<span class="dv">1</span><span class="sc">:</span><span class="fu">floor</span>(.<span class="dv">75</span> <span class="sc">*</span> <span class="fu">dim</span>(age)[<span class="dv">1</span>]),]</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> permutation[(<span class="fu">floor</span>(.<span class="dv">75</span><span class="sc">*</span><span class="fu">dim</span>(age)[<span class="dv">1</span>])<span class="sc">+</span><span class="dv">1</span>)<span class="sc">:</span><span class="fu">dim</span>(age)[<span class="dv">1</span>],]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="testing-various-models" class="level1">
+<h1>Testing various models</h1>
+<section id="set-training-controls" class="level2">
+<h2 class="anchored" data-anchor-id="set-training-controls">Set training controls</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>tc <span class="ot">&lt;-</span> <span class="fu">trainControl</span>(<span class="at">method =</span> <span class="st">"cv"</span>, <span class="at">number =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="pick-3-models-you-have-not-seen-before" class="level2">
+<h2 class="anchored" data-anchor-id="pick-3-models-you-have-not-seen-before">Pick 3 models you have not seen before</h2>
+</section>
+<section id="knn-model" class="level2">
+<h2 class="anchored" data-anchor-id="knn-model">KNN model</h2>
+<p>15 is a sensible number for tuneLength here. I will be using RMSE throughout to determine the ‘best-fitting’ model (since this is a regression question.</p>
+<p>This is an appropriate model for a regression problem.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">modelLookup</span>(<span class="at">model =</span> <span class="st">"knn"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  model parameter      label forReg forClass probModel
+1   knn         k #Neighbors   TRUE     TRUE      TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="do">## 1 parameter, k</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>m_knn<span class="ot">&lt;-</span><span class="fu">train</span>(MaxLongevity_m<span class="sc">~</span>.,<span class="at">data=</span>validation,<span class="at">method=</span><span class="st">"knn"</span>,<span class="at">trControl=</span>tc,<span class="at">tuneLength=</span><span class="dv">15</span>,<span class="at">preProcess=</span><span class="fu">c</span>(<span class="st">"center"</span>,<span class="st">"scale"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>m_knn<span class="sc">$</span>results[,<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    k     RMSE  Rsquared      MAE   RMSESD
+1   5 113.9987 0.3063488 83.37086 20.46888
+2   7 113.7368 0.3054191 82.60115 19.20394
+3   9 112.9383 0.3153617 82.78228 21.20536
+4  11 113.1218 0.3127868 83.71926 21.23875
+5  13 113.0362 0.3125657 83.91240 20.48922
+6  15 112.9292 0.3144959 84.18752 20.58112
+7  17 113.7073 0.3054303 84.70924 20.80876
+8  19 114.1808 0.2989123 85.20809 20.02369
+9  21 114.4053 0.2965674 85.61849 19.89108
+10 23 114.8800 0.2937187 85.74247 20.19024
+11 25 115.1783 0.2902226 86.11433 20.27167
+12 27 115.4392 0.2880720 86.07054 19.61698
+13 29 115.0303 0.2942712 85.83852 19.13791
+14 31 115.2483 0.2927947 85.88847 19.41445
+15 33 115.7221 0.2867360 86.35939 19.64017</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>m_knn<span class="sc">$</span>bestTune</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   k
+6 15</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">min</span>(m_knn<span class="sc">$</span>results<span class="sc">$</span>RMSE)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 112.9292</code></pre>
+</div>
+</div>
+</section>
+<section id="partial-least-square" class="level2">
+<h2 class="anchored" data-anchor-id="partial-least-square">Partial least square</h2>
+<p>I tested a few different tuneLengths, and 15 also seems to be a sensible number here.</p>
+<p>This is an appropriate model for a regression problem.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">modelLookup</span>(<span class="at">model =</span> <span class="st">"pls"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  model parameter       label forReg forClass probModel
+1   pls     ncomp #Components   TRUE     TRUE      TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="do">## 1 parameter, ncomp</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>m_square <span class="ot">&lt;-</span> <span class="fu">train</span>(MaxLongevity_m<span class="sc">~</span>.,<span class="at">data=</span> validation,<span class="at">method=</span><span class="st">"pls"</span>,<span class="at">trControl=</span>tc,<span class="at">tuneLength=</span><span class="dv">15</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="results" class="level3">
+<h3 class="anchored" data-anchor-id="results">Results</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>m_square<span class="sc">$</span>results[,<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   ncomp     RMSE   Rsquared       MAE    RMSESD
+1      1 134.9361 0.01896666 103.82103  14.95196
+2      2 122.1148 0.20064418  94.35634  14.40807
+3      3 109.8539 0.34476155  82.21070  12.95456
+4      4 110.8933 0.34397453  82.10768  13.08651
+5      5 111.0750 0.34383845  82.32299  13.37014
+6      6 112.2030 0.33006713  83.48889  13.65357
+7      7 112.4338 0.32947577  83.90927  13.48942
+8      8 112.2539 0.33463682  83.78554  13.57352
+9      9 112.3768 0.33402193  83.56294  13.70107
+10    10 112.3254 0.33467604  83.43356  13.88412
+11    11 112.3380 0.33394452  83.49735  13.87937
+12    12 112.6341 0.33111679  83.59268  14.14800
+13    13 112.8466 0.32915470  83.70717  14.27968
+14    14 112.8294 0.32942752  83.69555  14.27838
+15    15 301.3097 0.23350703 191.49391 566.54217</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>m_square<span class="sc">$</span>bestTune</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  ncomp
+3     3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">min</span>(m_square<span class="sc">$</span>results<span class="sc">$</span>RMSE)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 109.8539</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="support-vector-regression" class="level2">
+<h2 class="anchored" data-anchor-id="support-vector-regression">Support Vector Regression</h2>
+<p>Since svm has 2 parameters, using a smaller tuneLength of 10 at this point of the process is appropriate.</p>
+<p>This is an appropriate model for a regression problem.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">modelLookup</span>(<span class="at">model =</span> <span class="st">"svmRadial"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      model parameter label forReg forClass probModel
+1 svmRadial     sigma Sigma   TRUE     TRUE      TRUE
+2 svmRadial         C  Cost   TRUE     TRUE      TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="do">## 2 parameters, sigma &amp; C</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>m_svm <span class="ot">&lt;-</span> <span class="fu">train</span>(MaxLongevity_m<span class="sc">~</span>.,<span class="at">data=</span> validation,<span class="at">method=</span><span class="st">"svmRadial"</span>,<span class="at">trControl=</span>tc, <span class="at">tuneLength=</span><span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="results-1" class="level3">
+<h3 class="anchored" data-anchor-id="results-1">Results</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>m_svm<span class="sc">$</span>results[,<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        sigma      C     RMSE  Rsquared      MAE
+1  0.07524037   0.25 115.9461 0.3192123 80.98645
+2  0.07524037   0.50 113.1665 0.3402089 78.91421
+3  0.07524037   1.00 111.1767 0.3527362 78.14256
+4  0.07524037   2.00 109.3711 0.3677696 77.07970
+5  0.07524037   4.00 109.0905 0.3728815 76.72853
+6  0.07524037   8.00 110.4840 0.3637093 77.58223
+7  0.07524037  16.00 113.1313 0.3442564 80.00429
+8  0.07524037  32.00 118.2883 0.3106862 84.01255
+9  0.07524037  64.00 125.3920 0.2736557 89.06467
+10 0.07524037 128.00 133.1987 0.2402303 94.45928</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>m_svm<span class="sc">$</span>bestTune</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       sigma C
+5 0.07524037 4</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">min</span>(m_svm<span class="sc">$</span>results<span class="sc">$</span>RMSE)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 109.0905</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="fit-all-the-models-with-cross-validation-using-a-for-loop" class="level2">
+<h2 class="anchored" data-anchor-id="fit-all-the-models-with-cross-validation-using-a-for-loop">Fit all the models with cross validation, using a for loop</h2>
+<p>Using random forest and bagging as our ‘old’ models</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">69</span>)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>folds <span class="ot">&lt;-</span> <span class="fu">createFolds</span>(validation<span class="sc">$</span>MaxLongevity_m, <span class="at">k=</span><span class="dv">10</span>,<span class="at">returnTrain=</span><span class="cn">TRUE</span>)</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>tc <span class="ot">&lt;-</span> <span class="fu">trainControl</span>(<span class="at">method=</span><span class="st">"cv"</span>, <span class="at">number=</span><span class="dv">10</span>, <span class="at">index=</span>folds)</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>model_names <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"knn"</span>,<span class="st">"pls"</span>,<span class="st">"svmRadial"</span>,<span class="st">"rf"</span>,<span class="st">"treebag"</span>)</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>n_params <span class="ot">&lt;-</span> <span class="fu">sapply</span>(model_names, <span class="cf">function</span>(x) {<span class="fu">nrow</span>(<span class="fu">modelLookup</span>(x))})</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(n_params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      knn       pls svmRadial        rf   treebag 
+        1         1         2         1         1 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>tune_sizes <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="dv">25</span><span class="sc">^</span>(<span class="dv">1</span><span class="sc">/</span>n_params))</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(tune_sizes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      knn       pls svmRadial        rf   treebag 
+       25        25         5        25        25 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>fitted <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (m <span class="cf">in</span> <span class="fu">seq_along</span>(model_names))</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>  model <span class="ot">&lt;-</span> model_names[m]</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">Fitting"</span>, model, <span class="st">"-"</span>, m, <span class="st">"of"</span>, <span class="fu">length</span>(model_names), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">69</span>)</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>  <span class="co">#scale parameters with necessary models</span></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>  preprocessing <span class="ot">&lt;-</span> <span class="cf">if</span> (model <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"knn"</span>, <span class="st">"svmRadial"</span>)) {</span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">"center"</span>, <span class="st">"scale"</span>)</span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a>    <span class="cn">NULL</span></span>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">train</span>(MaxLongevity_m <span class="sc">~</span> .,<span class="at">data =</span> validation,<span class="at">method =</span> model,<span class="at">trControl =</span> tc,</span>
+<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a><span class="at">tuneLength =</span> tune_sizes[m],<span class="at">metric =</span> <span class="st">"RMSE"</span>,<span class="at">preProcess =</span> preprocessing)</span>
+<span id="cb47-15"><a href="#cb47-15" aria-hidden="true" tabindex="-1"></a>  fitted[[model]] <span class="ot">&lt;-</span> fit</span>
+<span id="cb47-16"><a href="#cb47-16" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Fitting knn - 1 of 5 
+
+Fitting pls - 2 of 5 
+
+Fitting svmRadial - 3 of 5 
+
+Fitting rf - 4 of 5 
+note: only 16 unique complexity parameters in default grid. Truncating the grid to 16 .
+
+
+Fitting treebag - 5 of 5 </code></pre>
+</div>
+</div>
+</section>
+<section id="compile-a-small-data-frame-with-the-best-cross-validated-results-of-each-model-rmse-and-rmse-sd" class="level2">
+<h2 class="anchored" data-anchor-id="compile-a-small-data-frame-with-the-best-cross-validated-results-of-each-model-rmse-and-rmse-sd">Compile a small data frame with the best cross-validated results of each model (RMSE and RMSE SD)</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">data.frame</span>()</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (model <span class="cf">in</span> model_names) {</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> fitted[[model]]</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> fit<span class="sc">$</span>results</span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>  best_idx <span class="ot">&lt;-</span> <span class="fu">which.min</span>(res<span class="sc">$</span>RMSE)</span>
+<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a>  best <span class="ot">&lt;-</span> res[best_idx, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb49-11"><a href="#cb49-11" aria-hidden="true" tabindex="-1"></a>  results <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb49-12"><a href="#cb49-12" aria-hidden="true" tabindex="-1"></a>    results,</span>
+<span id="cb49-13"><a href="#cb49-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data.frame</span>(</span>
+<span id="cb49-14"><a href="#cb49-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">Model =</span> model,</span>
+<span id="cb49-15"><a href="#cb49-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">Best_RMSE =</span> <span class="fu">as.numeric</span>(best<span class="sc">$</span>RMSE),</span>
+<span id="cb49-16"><a href="#cb49-16" aria-hidden="true" tabindex="-1"></a>      <span class="at">RMSE_SD =</span> <span class="fu">as.numeric</span>(best<span class="sc">$</span>RMSESD)</span>
+<span id="cb49-17"><a href="#cb49-17" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb49-18"><a href="#cb49-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb49-19"><a href="#cb49-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb49-20"><a href="#cb49-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-21"><a href="#cb49-21" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(results)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      Model Best_RMSE  RMSE_SD
+1       knn 111.67399 23.09350
+2       pls 108.54726 21.39666
+3 svmRadial 108.47785 26.21282
+4        rf  95.97199 23.95681
+5   treebag  99.61424 24.31637</code></pre>
+</div>
+</div>
+</section>
+<section id="pick-your-best-model-use-a-larger-tuning-grid" class="level2">
+<h2 class="anchored" data-anchor-id="pick-your-best-model-use-a-larger-tuning-grid">Pick your best model, use a larger tuning grid</h2>
+<p>The best model for this is random forest</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">69</span>)</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Number of predictor variables</span></span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">ncol</span>(validation) <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a larger tuning grid for mtry</span></span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>rf_grid <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">mtry =</span> <span class="fu">unique</span>(<span class="fu">pmax</span>(<span class="dv">1</span>, <span class="fu">pmin</span>(p, <span class="fu">round</span>(<span class="fu">seq</span>(<span class="dv">1</span>, p, <span class="at">length.out =</span> <span class="fu">min</span>(<span class="dv">50</span>, p)))))))</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(rf_grid)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   mtry
+1     1
+2     2
+3     3
+4     4
+5     5
+6     6
+7     7
+8     8
+9     9
+10   10
+11   11
+12   12
+13   13
+14   14
+15   15
+16   16
+17   17</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit random forest using the expanded grid</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">69</span>)</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>rf_model <span class="ot">&lt;-</span> <span class="fu">train</span>(MaxLongevity_m <span class="sc">~</span> .,<span class="at">data =</span> validation,<span class="at">method =</span> <span class="st">"rf"</span>,<span class="at">trControl =</span> tc,<span class="at">tuneGrid =</span> rf_grid,<span class="at">metric =</span> <span class="st">"RMSE"</span>,<span class="at">ntree =</span> <span class="dv">1000</span>,<span class="at">importance =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(rf_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Random Forest 
+
+489 samples
+ 17 predictor
+
+No pre-processing
+Resampling: Cross-Validated (10 fold) 
+Summary of sample sizes: 439, 440, 440, 440, 442, 440, ... 
+Resampling results across tuning parameters:
+
+  mtry  RMSE       Rsquared   MAE     
+   1    105.92706  0.3982759  77.83140
+   2    100.88755  0.4499821  73.39360
+   3     98.62035  0.4731006  71.45741
+   4     97.55728  0.4847852  70.70095
+   5     97.01560  0.4887555  70.00241
+   6     96.40167  0.4960712  69.46411
+   7     96.33462  0.4964981  69.39022
+   8     96.19292  0.4989690  69.35179
+   9     96.03456  0.5009441  69.22116
+  10     96.17897  0.4984442  69.17219
+  11     96.30429  0.4986594  69.27271
+  12     96.55518  0.4955994  69.41423
+  13     96.42620  0.4967846  69.16734
+  14     96.14585  0.5001648  69.13942
+  15     96.51615  0.4957750  69.35521
+  16     96.75608  0.4940601  69.47652
+  17     96.34929  0.4980921  69.09820
+
+RMSE was used to select the optimal model using the smallest value.
+The final value used for the model was mtry = 9.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(rf_model<span class="sc">$</span>bestTune)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  mtry
+9    9</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>best_row <span class="ot">&lt;-</span> rf_model<span class="sc">$</span>results[<span class="fu">which.min</span>(rf_model<span class="sc">$</span>results<span class="sc">$</span>RMSE),,drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Best mtry:"</span>, rf_model<span class="sc">$</span>bestTune<span class="sc">$</span>mtry, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Best mtry: 9 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Best CV RMSE:"</span>, best_row<span class="sc">$</span>RMSE, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Best CV RMSE: 96.03456 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"RMSE standard deviation:"</span>, best_row<span class="sc">$</span>RMSESD, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>RMSE standard deviation: 24.03814 </code></pre>
+</div>
+</div>
+<section id="note-whether-the-extra-effort-actually-improved-the-cross-validated-performance-by-more-than-its-sd." class="level3">
+<h3 class="anchored" data-anchor-id="note-whether-the-extra-effort-actually-improved-the-cross-validated-performance-by-more-than-its-sd.">Note whether the extra effort actually improved the cross-validated performance by more than it’s sd.</h3>
+</section>
+<section id="this-extra-effort-does-not-improve-the-cross-validation-by-more-than-its-sd.-somehow-this-run-is-actually-worse-than-the-previous-run." class="level3">
+<h3 class="anchored" data-anchor-id="this-extra-effort-does-not-improve-the-cross-validation-by-more-than-its-sd.-somehow-this-run-is-actually-worse-than-the-previous-run.">This ‘extra effort’ does not improve the cross-validation by more than it’s sd. Somehow, this run is actually worse than the previous run.</h3>
+</section>
+</section>
+<section id="test-you-best-model-on-the-testing-data" class="level2">
+<h2 class="anchored" data-anchor-id="test-you-best-model-on-the-testing-data">Test you best model on the testing data</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>test_model <span class="ot">&lt;-</span> <span class="fu">predict</span>(rf_model, test[, <span class="fu">setdiff</span>(<span class="fu">names</span>(test), <span class="st">"MaxLongevity_m"</span>)])</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="fu">mean</span>((test_model <span class="sc">-</span> test<span class="sc">$</span>MaxLongevity_m)<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 91.62756</code></pre>
+</div>
+</div>
+</section>
+<section id="predicted-against-observed-plot" class="level2">
+<h2 class="anchored" data-anchor-id="predicted-against-observed-plot">Predicted-against-observed plot</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>observed <span class="ot">&lt;-</span> test<span class="sc">$</span>MaxLongevity_m</span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>predicted <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(test_model)</span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(observed, predicted,<span class="at">xlab =</span> <span class="st">"Observed Maximum Longevity"</span>,<span class="at">ylab =</span> <span class="st">"Predicted Maximum Longevity"</span>,<span class="at">main =</span> <span class="st">"Predicted vs Observed (Test Data)"</span>,<span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Caret_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="is-the-test-performance-in-line-with-the-cross-validated-performance" class="level3">
+<h3 class="anchored" data-anchor-id="is-the-test-performance-in-line-with-the-cross-validated-performance">Is the test performance in line with the cross-validated performance?</h3>
+</section>
+<section id="the-test-performs-similarly-to-the-cross-validated-performance-which-also-means-it-didnt-perform-particularly-well." class="level3">
+<h3 class="anchored" data-anchor-id="the-test-performs-similarly-to-the-cross-validated-performance-which-also-means-it-didnt-perform-particularly-well.">The test performs similarly to the cross-validated performance, which also means it didn’t perform particularly well.</h3>
+</section>
+<section id="what-does-that-mean" class="level3">
+<h3 class="anchored" data-anchor-id="what-does-that-mean">What does that mean?</h3>
+</section>
+<section id="our-cross-validated-data-was-effective-at-giving-us-a-similar-result-as-our-test-data-which-is-great.-the-fact-it-did-not-very-effectively-predict-maximum-longevity-was-not-very-surprising-this-is-a-hard-thing-to-predict." class="level3">
+<h3 class="anchored" data-anchor-id="our-cross-validated-data-was-effective-at-giving-us-a-similar-result-as-our-test-data-which-is-great.-the-fact-it-did-not-very-effectively-predict-maximum-longevity-was-not-very-surprising-this-is-a-hard-thing-to-predict.">Our cross-validated data was effective at giving us a similar result as our test data, which is great. The fact it did not very effectively predict maximum longevity was not very surprising, this is a hard thing to predict.</h3>
+</section>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

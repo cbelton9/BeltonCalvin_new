@@ -1,0 +1,185 @@
+---
+title: "Step_01"
+output: html_document
+date: "2026-12-11"
+---
+# Load R packages
+```{r}
+library(zellkonverter)
+library(SingleCellExperiment)
+library(SummarizedExperiment)
+library(tidyverse)
+library(caret)
+library(sims)
+library(reticulate)
+library(ggplot2)
+library(dplyr)
+library(tidytext)
+```
+
+
+# Initialize Python environment
+
+```{r}
+use_virtualenv("sims-clean", required = TRUE)
+
+py_config()
+
+anndata <- import("anndata")
+sims <- import("scsims")
+torch <- import("torch")
+numpy <- import("numpy")
+scipy_sparse <- import("scipy.sparse")
+
+torch$set_num_threads(12L)
+```
+
+
+# Load pretrained checkpoint
+
+```{r}
+checkpoint_path <- "sims_checkpoints/epoch=26-step=15606.ckpt"
+
+checkpoint <- torch$load(checkpoint_path,map_location = "cpu",weights_only = FALSE)
+```
+
+
+# Load muscle dataset
+```{r}
+amuscle <- anndata$read_h5ad("../Data/muscle.h5ad")
+
+cat("\nDataset dimensions:\n")
+print(py_to_r(amuscle$shape))
+obs <- py_to_r(amuscle$obs)
+
+cat("\nNumber of donors:\n")
+print(length(unique(obs$donor_id)))
+
+cat("\nAvailable cell types:\n")
+print(sort(unique(as.character(obs$cell_type))))
+
+cat("\nAvailable ages:\n")
+print(table(obs$age))
+
+is_sparse <- py_to_r(scipy_sparse$issparse(amuscle$X))
+
+cat("\nExpression matrix sparse:", is_sparse, "\n")
+```
+
+# Verify gene compatibility
+```{r}
+muscle_genes <- as.character(
+  py_to_r(amuscle$var_names$tolist())
+)
+
+pretrained_genes <- as.character(
+  py_to_r(checkpoint[["hyper_parameters"]][["genes"]])
+)
+
+common_genes <- intersect(
+  muscle_genes,
+  pretrained_genes
+)
+
+same_gene_set <- (
+  length(muscle_genes) == length(pretrained_genes) &&
+  setequal(muscle_genes, pretrained_genes)
+)
+
+same_gene_order <- identical(
+  muscle_genes,
+  pretrained_genes
+)
+
+cat("\nGENE COMPATIBILITY\n")
+
+cat("Same gene set:", same_gene_set, "\n")
+cat("Same gene order:", same_gene_order, "\n")
+cat("Muscle genes:", length(muscle_genes), "\n")
+cat("Pretrained genes:", length(pretrained_genes), "\n")
+cat("Common genes:", length(common_genes), "\n")
+```
+
+
+# Split donors into training and testing datasets
+There are 16 'donors', and every donor has it's own age classification. This data both splits the data and ensures we have proper representation of the data in the testing and training groups.
+```{r}
+set.seed(69)
+
+# set max cells per donor
+max_cells_per_donor <- 500L
+
+donor_info <- unique(obs[, c("donor_id", "age")])
+
+# Select one donor per age group for testing
+test_donors <- unlist(
+  lapply(
+    split(donor_info$donor_id, donor_info$age),
+    function(x) sample(x, 1)
+  ),
+  use.names = FALSE
+)
+
+train_donors <- setdiff(donor_info$donor_id,test_donors)
+
+# Function to sample cells within each donor
+sample_cells_per_donor <- function(donors, max_cells) {
+
+  selected_cells <- lapply(donors,function(donor) {
+
+      # Identify cells belonging to donor
+      cell_rows <- which(obs$donor_id == donor)
+
+      # Determine number of cells to retain
+      n_keep <- min(length(cell_rows),max_cells)
+
+      # Randomly select cells
+      selected <- cell_rows[sample.int(length(cell_rows),size = n_keep
+        )
+      ]
+
+      return(selected)
+    }
+  )
+
+  return(sort(unlist(selected_cells)))
+}
+
+# Sample training and testing cells
+
+train_rows <- sample_cells_per_donor(train_donors,max_cells_per_donor)
+
+test_rows <- sample_cells_per_donor(test_donors,max_cells_per_donor)
+
+# Convert to Python zero-based indexing
+train_idx <- train_rows - 1L
+test_idx <- test_rows - 1L
+
+# Subset AnnData
+train_data <- amuscle$`__getitem__`(reticulate::tuple(train_idx))
+
+test_data <- amuscle$`__getitem__`(reticulate::tuple(test_idx))
+
+cat("\nDATA SPLIT\n")
+
+cat("Training donors:", length(train_donors), "\n")
+cat("Testing donors:", length(test_donors), "\n")
+
+cat("Training cells:", length(train_idx), "\n")
+cat("Testing cells:", length(test_idx), "\n")
+
+cat("\nTraining age distribution:\n")
+print(table(py_to_r(train_data$obs[["age"]])))
+
+cat("\nTesting age distribution:\n")
+print(table(py_to_r(test_data$obs[["age"]])))
+
+cat("\nDATA SETUP COMPLETE\n")
+```
+
+
+
+
+
+
+

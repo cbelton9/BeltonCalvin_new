@@ -1,0 +1,495 @@
+---
+title: "Workflow_Analysis"
+output: html_document
+date: "2026-10-29"
+---
+
+I'm currently working on a WGCNA (Weighted gene co-expression network analysis) for RNA-sequencing data, so I figured I would kill two birds with one stone here.
+
+# Setup
+
+```{r}
+if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
+for (p in c("WGCNA", "limma", "GO.db")) {
+  if (!requireNamespace(p, quietly = TRUE)) BiocManager::install(p, ask = FALSE, update = FALSE)
+}
+
+suppressPackageStartupMessages({
+  library(DESeq2)
+  library(WGCNA)
+  library(limma)
+  library(data.table)
+  library(ggplot2)
+  library(clusterProfiler)
+  library(AnnotationDbi)
+  library(GO.db)
+  library(here)
+  library(readr)
+})
+```
+
+## Create the results file where these will be saved
+
+```{r}
+res_loc <- "../results/"
+if (!dir.exists(res_loc)) #results is not committed to git, so create it if needed
+{
+  dir.create(res_loc)
+}
+```
+
+## Load in data
+
+The normalized joint data is taken from my previous analysis (which has at least five other steps, so forgive me for not having it here).
+
+```{r}
+dds_joint <- readRDS(file.path("../data/dds_joint_normalised.rds"))
+samples <- read_tsv(file.path("../data/samples.tsv"))
+```
+
+## Perform VST (variable standardized transformation) to normalize the data
+
+This standardizes the variance, which reduces the impact of variance on mean expression values.
+
+It then extracts the transformed gene expression as an assay, where the columns are genes and the rows are samples
+
+```{r}
+vst_joint <- vst(dds_joint)
+norm_joint <- assay(vst_joint) %>% t()
+```
+
+## Checking for similarity across samples
+
+Using the dist() function to get sample-to-sample distances
+
+```{r}
+sampleDists <- dist(norm_joint)
+```
+
+```{r}
+library("pheatmap")
+library("RColorBrewer")
+sampleDistMatrix <- as.matrix(sampleDists)
+rownames(sampleDistMatrix) <- paste(vst_joint$Sex, vst_joint$Age, vst_joint$Tissue, sep="-")
+colnames(sampleDistMatrix) <- NULL
+colors <- colorRampPalette( rev(brewer.pal(9, "Blues")) )(255)
+pheatmap(sampleDistMatrix,
+         clustering_distance_rows=sampleDists,
+         clustering_distance_cols=sampleDists,
+         col=colors)
+```
+
+## Testing out both signed and unsigned networks
+
+### Pick signed soft threshold
+
+```{r}
+powers <- c(1:20)
+
+signed_sft <- pickSoftThreshold(norm_joint,powerVector = powers,dataIsExpr = TRUE, corFnc = cor,networkType = "signed")
+
+signed_sft_df<-data.frame(signed_sft$fitIndices) %>%
+  dplyr::mutate(model_fit=-sign(slope) * SFT.R.sq)
+```
+
+### Plot signed soft threshold
+
+```{r}
+ggplot(signed_sft_df, aes(x=Power,y=model_fit,label=Power)) +
+  # plot the points
+  geom_point() +
+  #We'll put the Powerlabels slightly above the datapoints
+  geom_text(nudge_y=0.1) +
+  #We will plot what WGCNA recommends as an Rˆ2 cutoff
+  geom_hline(yintercept=0.80,col="red") +
+  #We can add more sensible labels for our axis
+  xlab("SoftThreshold(power)") +
+  ylab("ScaleFreeTopologyModelFit,signedRˆ2") +
+  ggtitle("Scaleindependence") +
+  theme_classic()
+```
+
+Signed soft threshold = 12
+
+### Pick unsigned soft threshold
+
+```{r}
+unsigned_sft <- pickSoftThreshold(norm_joint, powerVector = powers,dataIsExpr = T, corFnc = cor, networkType = "unsigned")
+
+unsigned_sft_df<-data.frame(unsigned_sft$fitIndices) %>%
+  dplyr::mutate(model_fit=-sign(slope) * SFT.R.sq)
+```
+
+### Plot unsigned soft threshold
+
+```{r}
+ggplot(unsigned_sft_df, aes(x=Power,y=model_fit,label=Power)) +
+  #Plot the points
+  geom_point() +
+  #We'll put the Powerlabels slightly above the datapoints
+  geom_text(nudge_y=0.1) +
+  #We will plot what WGCNA recommends as an Rˆ2 cutoff
+  geom_hline(yintercept=0.80,col="red") +
+  #We can add more sensible labels for our axis
+  xlab("SoftThreshold(power)") +
+  ylab("ScaleFreeTopologyModelFit,signedRˆ2") +
+  ggtitle("Scaleindependence") +
+  theme_classic()
+```
+
+Unsigned soft threshold = 6
+
+# WGCNA
+
+## Run WGCNA analysis on signed network
+
+```{r}
+signed_net <-  blockwiseModules(norm_joint, maxBlockSize = 5000,TOMType = "signed",power = 12,numericLabels = TRUE, randomSeed = 69)
+```
+
+## Run WGCNA analysis on unsigned network
+
+```{r}
+unsigned_net <-  blockwiseModules(norm_joint, maxBlockSize = 5000,TOMType = "unsigned",power = 6,numericLabels = TRUE, randomSeed = 69)
+```
+
+## Save signed and unsigned network to results
+
+```{r}
+saveRDS(signed_net, file=paste0(res_loc, "signed_net.Rds"))
+saveRDS(unsigned_net, file=paste0(res_loc, "unsigned_net.Rds"))
+```
+
+## Save the numeric results as latex macro (for the purposes of the assignment)
+
+Only saving the first 5 to show proof of concept.
+
+```{r}
+con <- file(paste0(res_loc, "NumericResults.tex"), open = "w")
+# Write signed network results
+writeLines("Signed Network Module Eigengenes", con)
+write.table(head(signed_net$MEs,5),file = con,sep = "\t",row.names = TRUE, col.names = NA)
+# Add space between results
+writeLines("\nUnsigned Network Module Eigengenes", con)
+# Write unsigned network results
+write.table(head(unsigned_net$MEs,5),file = con,sep = "\t",row.names = TRUE,col.names = NA)
+
+close(con)
+```
+
+# Eigengenes
+
+These are used to summarize the expression patterns of all the genes within a module into one representative profile.
+
+Modules here are groups of genes with similar expression patterns, that theoretically are part of one common pathway, or whose patterns are correlated in some way.
+
+## Eigengenes for signed network
+
+```{r}
+signed_eigengenes <- signed_net$MEs
+head(signed_eigengenes)
+```
+
+## Eigengenes for unsigned network
+
+```{r}
+unsigned_eigengenes <- unsigned_net$MEs
+head(unsigned_eigengenes)
+```
+
+## Create metadata dataframe
+
+This combines our data from eigenegenes with our data from the samples themselves (aka their sex, age, tissue).
+
+```{r}
+metadata <- cbind(samples = rownames(norm_joint),norm_joint)
+
+metadata <- as.data.frame(colData(dds_joint))
+
+all.equal(rownames(metadata), rownames(signed_eigengenes))
+#all.equal(metadata$samples, rownames(signed_eigengenes))
+```
+
+# Create design matrix
+
+It uses limma on eigengenes here (appropriate because the eigenegenes are continous values), not DESeq2, which should be used for raw counts of genes. By using eigengenes and limma, we can more effectively identify differences in the overall expression patterns of gene modules between biological groups than through count data alone.
+
+### Signed matrix
+
+```{r}
+# Create the design matrix from the variables of interest
+des_mat <- model.matrix(~ Sex + Age + Tissue,data = metadata)
+
+# lmFit() needs a transposed version of the module eigengenes
+sign_fit <- limma::lmFit(t(signed_eigengenes), design = des_mat)
+
+# Apply empirical Bayes to smooth standard errors. It 'borrows' information across modules to help moderate variance estimates. This is helpful for improving our statistical inference within our relativelt small dataset
+sign_fit <- limma::eBayes(sign_fit)
+```
+
+## Unsigned matrix
+
+```{r}
+# lmFit() needs a transposed version of the module eigengenes
+unsign_fit <- limma::lmFit(t(unsigned_eigengenes), design = des_mat)
+
+# Apply empirical Bayes to smooth standard errors. It 'borrows' information across modules to help moderate variance estimates. This is helpful for improving our statistical inference within our relativelt small dataset
+unsign_fit <- limma::eBayes(unsign_fit)
+```
+
+## Turned signed matrix into a df
+
+```{r}
+signed_stats_df <- limma::topTable(sign_fit, number = ncol(signed_eigengenes)) %>% tibble::rownames_to_column("module")
+```
+
+If we look at head here, we see that the most significant modules for signed are ME2 and ME21
+
+```{r}
+head(signed_stats_df)
+```
+
+## Turned unsigned matrix into a df
+
+```{r}
+unsigned_stats_df <- limma::topTable(unsign_fit, number = ncol(unsigned_eigengenes)) %>% tibble::rownames_to_column("module")
+```
+
+If we look at head here, we see that the most significant modules for unsigned are ME2 and ME17
+
+```{r}
+head(unsigned_stats_df)
+```
+
+## Signed module df
+
+```{r}
+signed_module_df <- signed_eigengenes %>%
+  tibble::rownames_to_column("sample") %>%
+  dplyr::inner_join(
+    metadata %>%
+      dplyr::select(SampleID, Sex, Age, Tissue),
+    by = c("sample" = "SampleID")
+  )
+```
+
+## ME1 Signed Plot
+
+```{r}
+ggplot(signed_module_df,aes(x = Sex,y = ME2,color = Tissue, shape = Age)
+) +
+  # A sina plot to show all of the individual data points
+  ggforce::geom_sina(maxwidth = 0.3) +
+  theme_classic()
+```
+
+## ME21 Signed Plot
+
+```{r}
+ggplot(signed_module_df,aes(x = Sex,y = ME21,color = Tissue,shape = Age)
+) +
+  # A sina plot to show all of the individual data points
+  ggforce::geom_sina(maxwidth = 0.3) +
+  theme_classic()
+```
+
+## Identify what genes make up the modules (signed)
+
+```{r}
+signed_gene_module_key<-tibble::enframe(signed_net$colors,name="gene",value="module") %>%
+  #We add in the `ME` part so its more clear what these numbers are and it matches elsewhere
+  dplyr::mutate(module=paste0("ME",module))
+```
+
+What genes make up ME2?
+
+```{r}
+signed_gene_module_key %>% dplyr::filter(module =="ME2")
+```
+
+Save these into a .tsv file in results
+
+```{r}
+readr::write_tsv(signed_gene_module_key,file=file.path("../results/signed_wgcna_genes_to_module.tsv"))
+```
+
+## Unsigned module df
+
+```{r}
+unsign_module_df <- unsigned_eigengenes %>%
+  tibble::rownames_to_column("sample") %>%
+  dplyr::inner_join(
+    metadata %>%
+      dplyr::select(SampleID, Sex, Age, Tissue),
+    by = c("sample" = "SampleID")
+  )
+```
+
+## ME2 Unsigned Plot
+
+```{r}
+ggplot(unsign_module_df,aes(x = Sex,y = ME2,color = Tissue,shape = Age)
+) +
+  # A sina plot to show all of the individual data points
+  ggforce::geom_sina(maxwidth = 0.3) +
+  theme_classic()
+```
+
+## ME17 Unsigned Plot
+
+```{r}
+ggplot(unsign_module_df,aes(x = Sex,y = ME17,color = Tissue,shape = Age)
+) +
+  # A sina plot to show all of the individual data points
+  ggforce::geom_sina(maxwidth = 0.3) +
+  theme_classic()
+```
+
+## Identify what genes make up the modules (unsigned)
+
+```{r}
+unsigned_gene_module_key<-tibble::enframe(unsigned_net$colors,name="gene",value="module") %>%
+  #We add in the `ME` part so its more clear what these numbers are and it matches elsewhere
+  dplyr::mutate(module=paste0("ME",module))
+```
+
+There are more genes identified in the unsigned ME2 than the signed ME2 (this makes sense).
+
+```{r}
+unsigned_gene_module_key %>% dplyr::filter(module =="ME2")
+```
+
+Save these into a .tsv file in results
+
+```{r}
+readr::write_tsv(unsigned_gene_module_key,file=file.path("../results/unsigned_wgcna_transcripts_to_module.tsv"))
+```
+
+# Make module heatmaps
+
+```{r}
+make_module_heatmap <- function(
+    module_name,
+    expression_mat = norm_joint,
+    metadata_df = metadata,
+    gene_module_key_df = signed_gene_module_key,
+    module_eigengenes_df = signed_eigengenes) {
+  
+  # Extract module eigengene
+  module_eigengene <- module_eigengenes_df %>%
+    dplyr::select(all_of(module_name)) %>%
+    tibble::rownames_to_column("sample")
+  
+  # Join metadata with module eigengenes
+  col_annot_df <- metadata_df %>%
+    dplyr::inner_join(
+      module_eigengene,
+      by = c("SampleID" = "sample")
+    ) %>%
+    dplyr::arrange(Tissue, Sex, Age) %>%
+    tibble::column_to_rownames("SampleID")
+  
+  # Create column annotations
+  col_annot <- ComplexHeatmap::HeatmapAnnotation(
+    
+    # Sex annotation
+    Sex = col_annot_df$Sex,
+    
+    # Age annotation
+    Age = col_annot_df$Age,
+    
+    # Tissue annotation
+    Tissue = col_annot_df$Tissue,
+    
+    # Module eigengene barplot
+    module_eigengene = ComplexHeatmap::anno_barplot(
+      as.matrix(col_annot_df[, module_name, drop = FALSE])
+    ),
+    
+    # Annotation colors
+    col = list(
+      Sex = c("Male" = "blue", "Female" = "red"),
+      Tissue = c("Head" = "purple","Thorax" = "orange"),
+      Age = c("Young" = "green", "Old" = "brown")
+    )
+  )
+  
+  # Extract genes belonging to the module
+  module_genes <- gene_module_key_df %>%
+    dplyr::filter(module == module_name) %>%
+    dplyr::pull(gene)
+  
+  # Prepare expression matrix
+  mod_mat <- expression_mat %>%
+    t() %>%
+    as.data.frame() %>%
+    dplyr::filter(rownames(.) %in% module_genes) %>%
+    dplyr::select(rownames(col_annot_df)) %>%
+    as.matrix()
+  
+  # Standardize expression values across samples for each gene
+  mod_mat <- t(scale(t(mod_mat)))
+  
+  # Create heatmap color function
+  color_func <- circlize::colorRamp2(
+    c(-2, 0, 2),
+    c("darkgreen", "#f7f7f7", "orange")
+  )
+  
+  # Generate heatmap
+  heatmap <- ComplexHeatmap::Heatmap(
+    mod_mat,
+    name = module_name,
+    col = color_func,
+    
+    # Add annotations
+    bottom_annotation = col_annot,
+    
+    # Do not cluster samples
+    cluster_columns = FALSE,
+    
+    # Hide gene and sample names
+    show_row_names = FALSE,
+    show_column_names = FALSE
+  )
+  
+  return(heatmap)
+}
+```
+
+## Signed heatmap ME2
+
+```{r}
+sign_mod_2_heatmap <- make_module_heatmap(module_name = "ME2")
+sign_mod_2_heatmap
+```
+
+## Save signed heatmap ME2
+
+```{r}
+pdf(file=paste0(res_loc, "sign_mod_2_heatmap.pdf"), width=5, height=4)
+sign_mod_2_heatmap
+dev.off()
+```
+
+## Signed heatmap ME26
+
+```{r}
+sign_mod_26_heatmap <- make_module_heatmap(module_name = "ME26")
+sign_mod_26_heatmap
+```
+
+## Unsigned heatmap ME2
+
+```{r}
+unsign_mod_2_heatmap <- make_module_heatmap(module_name = "ME2", gene_module_key_df=unsigned_gene_module_key, module_eigengenes_df=unsigned_eigengenes)
+unsign_mod_2_heatmap
+```
+
+## Save unsigned heatmap ME2
+
+```{r}
+pdf(file=paste0(res_loc, "unsign_mod_2_heatmap.pdf"), width=5, height=4)
+unsign_mod_2_heatmap
+dev.off()
+```

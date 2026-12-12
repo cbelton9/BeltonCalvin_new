@@ -1,0 +1,311 @@
+---
+title: "Step_03"
+output: html_document
+date: "2026-12-11"
+---
+
+# TRAIN MODEL 2: PRETRAINED SIMS
+
+```{r}
+cat("\n====================================\n")
+cat("TRAINING MODEL 2: PRETRAINED SIMS\n")
+cat("====================================\n")
+
+set.seed(69)
+
+sims_model <- sims$SIMS(
+  data = train_data,
+  class_label = "age",
+  batch_size = 64L,
+  virtual_batch_size = 32L
+)
+```
+
+
+# Load pretrained weights
+
+```{r}
+sims_model$load_pretrainer(checkpoint_path)
+```
+
+# Fine-tune model
+
+```{r}
+sims_model$setup_trainer(
+  accelerator = "cpu",
+  devices = 1L,
+  max_epochs = 10L,
+  log_every_n_steps = 10L
+)
+
+sims_model$train()
+```
+
+# Predictions
+
+```{r}
+predictions <- sims_model$predict(test_data)
+
+model_results <- evaluate_model(
+  actual = py_to_r(test_data$obs[["age"]]),
+  predicted = py_to_r(predictions$pred_0),
+  plot_title = "SIMS 4.0 Age Classification - Pretrained",
+  output_file = "../Results/heatmap.png"
+)
+```
+
+# Save evaluation results
+
+```{r}
+saveRDS(model_results,"../Results/pretrained_evaluation.rds")
+```
+
+# Select 100 cells per age group
+
+```{r}
+set.seed(69)
+
+test_obs <- reticulate::py_to_r(test_data$obs)
+
+explain_idx <- unlist(
+  lapply(
+    split(seq_len(nrow(test_obs)), test_obs$age),
+    function(x) sample(x, min(100, length(x)))
+  ),
+  use.names = FALSE
+)
+
+cat("Number of cells selected:", length(explain_idx), "\n")
+
+# Subset AnnData
+explain_data <- test_data$`__getitem__`(
+  reticulate::tuple(as.integer(explain_idx - 1L))
+)
+
+```
+
+
+# Generate explainability matrix
+
+```{r}
+cat("\nGenerating SIMS explainability matrix...\n")
+
+explainability_result <- sims_model$explain(explain_data)
+
+# Extract explanation matrix
+explainability_matrix <- reticulate::py_to_r(
+  explainability_result[[1]]
+)
+
+explainability_matrix <- as.matrix(explainability_matrix)
+
+# Retrieve gene names
+gene_names <- as.character(
+  reticulate::py_to_r(sims_model$model$genes)
+)
+
+# Assign gene names
+if (ncol(explainability_matrix) != length(gene_names)) {
+  stop("Explanation matrix and gene names have different dimensions.")
+}
+
+colnames(explainability_matrix) <- gene_names
+
+cat("Explainability matrix dimensions:",
+    dim(explainability_matrix), "\n")
+
+```
+
+
+# Calculate overall gene importance
+
+```{r}
+gene_importance <- data.frame(
+  gene = gene_names,
+  importance = colMeans(
+    explainability_matrix,
+    na.rm = TRUE
+  )
+)
+
+# Rank genes
+gene_importance <- gene_importance %>%
+  arrange(desc(importance))
+
+# Save results
+write.csv(
+  gene_importance,
+  "../Results/SIMS_gene_importance.csv",
+  row.names = FALSE
+)
+
+# Display top 20 genes
+head(gene_importance, 20)
+```
+
+#  Calculate gene importance separately for each age group
+
+```{r}
+# Obtain age labels for explanation cells
+explain_obs <- reticulate::py_to_r(explain_data$obs)
+
+age_labels <- as.character(explain_obs$age)
+
+# Calculate gene importance separately for each age
+age_importance <- do.call(
+  rbind,
+  lapply(unique(age_labels), function(age_group) {
+
+    idx <- which(age_labels == age_group)
+
+    importance <- colMeans(
+      explainability_matrix[idx, , drop = FALSE],
+      na.rm = TRUE
+    )
+
+    data.frame(
+      age = age_group,
+      gene = gene_names,
+      importance = as.numeric(importance)
+    )
+  })
+)
+
+# Select top 20 genes per age
+top_genes_by_age <- age_importance %>%
+  group_by(age) %>%
+  slice_max(
+    importance,
+    n = 20,
+    with_ties = FALSE
+  ) %>%
+  arrange(age, desc(importance))
+
+print(top_genes_by_age)
+
+# Save results
+write.csv(
+  top_genes_by_age,
+  "../Results/SIMS_top_genes_by_age.csv",
+  row.names = FALSE
+)
+```
+
+# Visualize the 20 most influential genes overall
+
+```{r}
+# Select top 20 genes overall
+top_20_overall <- gene_importance %>%
+  slice_max(
+    importance,
+    n = 20,
+    with_ties = FALSE
+  )
+
+twenty_important_genes <- ggplot(
+  top_20_overall,
+  aes(
+    x = reorder(gene, importance),
+    y = importance
+  )
+) +
+
+  geom_col(fill = "steelblue") +
+
+  coord_flip() +
+
+  labs(
+    title = "Top 20 SIMS Important Genes",
+    x = "Gene",
+    y = "Average SIMS importance"
+  ) +
+
+  theme_minimal()
+
+# Save plot
+ggsave(
+  filename = "../Results/twenty_important_genes.png",
+  plot = twenty_important_genes,
+  width = 6,
+  height = 4,
+  units = "in",
+  dpi = 300
+)
+```
+
+# Visualize the top genes by age group
+
+```{r}
+important_genes <- ggplot(
+  top_genes_by_age,
+  aes(
+    x = reorder_within(gene, importance, age),
+    y = importance,
+    fill = age
+  )
+) +
+
+  geom_col(show.legend = FALSE) +
+
+  coord_flip() +
+
+  facet_wrap(
+    ~ age,
+    scales = "free"
+  ) +
+
+  scale_x_reordered() +
+
+  labs(
+    title = "Top SIMS Genes by Age Group",
+    x = "Gene",
+    y = "Average SIMS importance"
+  ) +
+
+  theme_minimal()
+
+# Save plot
+ggsave(
+  filename = "../Results/important_genes.png",
+  plot = important_genes,
+  width = 10,
+  height = 8,
+  units = "in",
+  dpi = 300
+)
+```
+
+# Save explainability results
+
+```{r}
+saveRDS(
+  list(
+    overall_importance = gene_importance,
+    age_importance = age_importance,
+    top_genes_by_age = top_genes_by_age,
+    explainability_matrix = explainability_matrix
+  ),
+  "../Results/SIMS_six_age_explainability.rds"
+)
+
+cat("\n====================================\n")
+cat("SIX-AGE EXPLAINABILITY COMPLETED\n")
+cat("====================================\n")
+```
+
+# Save trained model
+
+```{r}
+saveRDS(
+  list(
+    model = sims_model,
+    test_donors = test_donors,
+    train_donors = train_donors
+  ),
+  "../Results/SIMS_muscle_age_model.rds"
+)
+
+cat("\nMODEL 2 TRAINED AND SAVED SUCCESSFULLY\n")
+```
+
+

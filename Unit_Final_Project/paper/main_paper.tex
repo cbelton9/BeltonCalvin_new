@@ -1,0 +1,208 @@
+% Header
+\documentclass[letterpaper,11pt]{article}
+
+%packages - these add different functionality, and there are many more
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage[left=2cm,top=2cm,right=2cm,bottom=1.5cm,head=.5cm,foot=.5cm]{geometry}
+\usepackage{url}
+\usepackage{xr}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{subfig}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{lineno}
+\usepackage{amsmath}
+\usepackage{authblk}
+\usepackage{relsize}
+\usepackage{tikz}
+\usepackage{natbib}
+
+
+
+%header material for paper delineated below but not actually run until \maketitle in the main document body
+\title{Final Project: transfer learning on single-cell RNA to classify age}
+\date{}
+
+\author[a,*]{Calvin Belton}
+
+\affil[a]{Department of Ecology and Evolutionary Biology and Center for Ecological Research, University of Kansas}
+\affil[*]{Corresponding author, c103b342@ku.edu}
+
+%This starts the actual body of the paper
+\begin{document}
+
+%adds linenumbers, good for submitting papers
+\linenumbers
+
+%actually creates the title, affiliations, etc in pdf
+\maketitle
+
+\section{Introduction}\label{section:introduction}
+
+Transfer learning is a process used within neural networks, where a model that has been 
+previously trained on a large dataset is then be used on a smaller, related dataset. This allows 
+neural networks to be trained on smaller datasets effectively, due to the previous 'knowledge'
+of the pre-trained model.
+Neural networks have previously used single cell RNA sequencing data in modeling, both for the
+uses of classification and to estimate expression of genes and the biological pathways they
+contribute to.
+In this specific example we are interested in classifying age, via genetic expression.
+
+\section{Methods}\label{section:methods}
+
+Our pretrained model comes from SIMS (Scalable, Interpretable Machine Learning for Single‑Cell RNA‑Seq),
+which is a pipeline that does classifies based on single-cell RNA data(Gonzalez-Ferrer et al., 2023).
+SIMS itself is based off Tabnet, a deep learning model built off large-scale tabular datasets.
+
+The single-cellular RNA data was obtained from the Tabula Muris mouse single-cell atlas
+\citep(The Tabula Muris Consortium et al., 2018). We took specifically muscle data, as 
+shifts with age can be particularly present within this tissue type.
+
+This dataset was structured as a sparse marix. It was comprised of 28,867 cells, and has 
+measurements of 17,943 genes. There are 16 'donors (mice that cells were obtained from), 
+and 9 types of muscle cells that were classified.
+
+While age is usually a regression question, we use it as a classification question here.
+There are six classifications of age in this dataset: 1 month, 3 months, 18 months,
+21 months, 24 months, and 30 months. Each donor comes from only one age classification.
+
+Due to the structure of the data, when we split it into training and testing datasets 
+we seperate itvia donor, and keep at least one donor per age classification in the test 
+dataset, so that we can effectively test the model.
+
+We fit models both with and without the pre-trained checkpoints, to properly compare the two.
+In both training models, 10 epochs were completed.
+
+After training the data, using the pre-trained dataset, we then created an explainability matrix,
+using the explain function in SIMS. This function goes through the previously trained SIMS model,
+and extracts the attention weights put on each gene at each decision step (as is done in TabNet).
+These weights are then aggregated, to produce a matrix that ranks the importance of each gene 
+on effective classification.
+
+Lastly, we implemented a pre-trained model where only two categories were present 
+(1 month and older than 1 month), to discern how this would change the outcome of our modeling.
+
+\section{Results}\label{section:results}
+
+In the model that lacked pre-trained checkpoints (M1), the training loss was 1.61, and the validation loss was 1.62.
+Figure \ref{fig:plot1} shows the heatmap generated from the confusion matrix of this model.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]
+    {../Results/scratch_heatmap.png}
+    \caption{Confusion matrix heatmap for M1, trained from scratch.}
+    \label{fig:plot1}
+\end{figure}
+
+In the model that had pre-trained checkpoints (M2), the training loss was 1.42, and the validation loss was 1.31.
+Figure \ref{fig:plot2} shows the heatmap generated from the confusion matrix of this model.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Results/heatmap.png}
+    \caption{Confusion matrix heatmap for M2, initialized with pre-trained weights.}
+    \label{fig:plot2}
+\end{figure}
+
+In M2, we then found the genes that most significantly effected age classification.
+This was done both across age groups(\ref{fig:plot3}), along with within each seperate age group (\ref{fig:plot4}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Results/twenty_important_genes.png}
+    \caption{Twenty of the most influential genes across age groups}
+    \label{fig:plot3}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Results/important_genes.png}
+    \caption{Twenty of the most influential genes within each age group}
+    \label{fig:plot4}
+\end{figure}
+
+In the model that had pre-trained checkpoints and limited the classification to either 1 month or older than 
+one month (M3), the training loss was 0.275, and the validation loss was 0.279.
+Figure \ref{fig:plot5} shows the heatmap generated from the confusion matrix of this model.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Results/heatmap_agegroup.png}
+    \caption{Confusion matrix heatmap for M3, initialized with pre-trained weights.}
+    \label{fig:plot5}
+\end{figure}
+
+In M3, we then found the genes that most significantly effected age classification.
+This was done both across age groups(\ref{fig:plot6}), along with within each seperate age group (\ref{fig:plot7}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Results/SIMS_binary_twenty_important_genes.png}
+    \caption{Twenty of the most influential genes across age groups}
+    \label{fig:plot6}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Results/SIMS_binary_important_genes.png}
+    \caption{Twenty of the most influential genes within each age group}
+    \label{fig:plot7}
+\end{figure}
+
+\section{Discussion}\label{section:discussion}
+
+Pre-training increased the effectiveness of the modeling, as shown by both the decrease in loss in the validation and training data,
+and by comparing the confusion matrixes. For M2 is not only better at predicting overall, even when it fails at predicting its answer is much closer 
+to the actual answer than M1 was.
+
+I will focus on the three most impactful genes on age classification: ENSMUSG00000073489 (gene A), ENSMUSG00000044258 (gene B), and
+ENSMUSG00000029267 (gene C).
+
+Gene A is mouse gene Ifi204 (interferon-activated gene 204). It is an impactful gene for immune response, studies have previously
+found it increasing with age (https://pmc.ncbi.nlm.nih.gov/articles/PMC5877567/?utm_source=chatgpt.com).
+
+Gene B is mouse gene Ctla2a (cytotoxic T-lymphocyte-associated protein 2 alpha). It has been found to regulate protease activity involved in
+immune-cell functions and tissue homeostasis (https://www.uniprot.org/uniprotkb/P12399/entry?utm_source=chatgpt.com).
+
+Gene C is mouse gene Mtf2 (Metal response element binding transcription factor 2). 
+This gene is a component of the Polycomb repressive complex 2 (PRC2) recruitment machinery,
+which helps regulate chromatin organization and gene expression through PRC2-associated histone modification.
+
+I could do this with every gene on the list, but I think a point becomes clear here. All of these genes which are impactful for classifying age
+are also genes that are known to differentiate with age. This, along with the results from the use of the pre-trained model show there is some 
+effectivess to the predictabilitly of the model.
+
+It also is not great at predicting, partially due to the flawed nature of how I'm using classification in M2.
+
+This brings me to M3, which changes the model to a true classification problem, classifying cells as being 
+either 1 month old or older than 1 month. 
+
+Within this model one gene in particular, Sparc (Secreted Acidic Cysteine Rich Glycoprotein) was influential
+via classification. This gene is involved with growth and bone development, so I suspect that this is less a gene that 
+specifically impacts aging, and more a gene that is very present during development and dissipates over time.
+
+This model was more effective overall via classification, but I'm not sure if useful information was gained by it. 
+I could have changed the classification to measure aging itself more accurately by changing it to 'young' and 'old', 
+with the cut-off being at the estimated middle-age of mice. But honestly I have dedicated too much time to this project thus
+far, so I'm fine to leave this here for now.
+\section{Author contributions}
+This author contributed to the paper.
+
+\section{Acknowledgments}
+
+The author thanks Dan Reuman for the education. 
+
+\section{Funding information}
+
+The author was supported by no grants. The author is broke.
+
+%This is how you get it to use the Ecology Letters reference style. You can finds lots of such
+%style files online for different journals. 
+\bibliographystyle{ecology_letters2}
+\bibliography{Belton_refs}
+
+\clearpage
+\newpage
+
+
+\end{document}

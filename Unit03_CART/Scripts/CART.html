@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>CART</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="CART_files/libs/clipboard/clipboard.min.js"></script>
+<script src="CART_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="CART_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="CART_files/libs/quarto-html/popper.min.js"></script>
+<script src="CART_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="CART_files/libs/quarto-html/anchor.min.js"></script>
+<link href="CART_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="CART_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="CART_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="CART_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="CART_files/libs/bootstrap/bootstrap-efbb37e9afcc02144ebbc7afd12a776f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">CART</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="load-library" class="level1">
+<h1>Load library</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rpart)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rpart.plot)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ipred)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(randomForest)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>randomForest 4.7-1.2</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Type rfNews() to see new features/changes/bug fixes.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'randomForest'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:ggplot2':
+
+    margin</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(adabag)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: caret</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: lattice</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: foreach</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: doParallel</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: iterators</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: parallel</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'adabag'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:ipred':
+
+    bagging</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(xgboost)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="load-in-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="load-in-dataset">Load in dataset</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>gall <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../Data/dataset-uci.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="explore-data" class="level3">
+<h3 class="anchored" data-anchor-id="explore-data">Explore data</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(gall)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 319  39</code></pre>
+</div>
+</div>
+<p>There are 38 theoretical predictors that could impact gallstone status.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(gall)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Gallstone.Status Age Gender Comorbidity Coronary.Artery.Disease..CAD.
+1                0  50      0           0                             0
+2                0  47      0           1                             0
+3                0  61      0           0                             0
+4                0  41      0           0                             0
+5                0  42      0           0                             0
+6                0  96      0           0                             0
+  Hypothyroidism Hyperlipidemia Diabetes.Mellitus..DM. Height Weight
+1              0              0                      0    185   92.8
+2              0              0                      0    176   94.5
+3              0              0                      0    171   91.1
+4              0              0                      0    168   67.7
+5              0              0                      0    178   89.6
+6              0              0                      0    155   49.0
+  Body.Mass.Index..BMI. Total.Body.Water..TBW. Extracellular.Water..ECW.
+1                  27.1                   52.9                      21.2
+2                  30.5                   43.1                      19.5
+3                  31.2                   47.2                      20.1
+4                  24.0                   41.4                      17.0
+5                  28.3                   51.4                      20.0
+6                  20.4                   34.0                      15.7
+  Intracellular.Water..ICW. Extracellular.Fluid.Total.Body.Water..ECF.TBW.
+1                      31.7                                             40
+2                      23.6                                             45
+3                      27.1                                             43
+4                      24.4                                             41
+5                      31.4                                             39
+6                      18.3                                             46
+  Total.Body.Fat.Ratio..TBFR..... Lean.Mass..LM.....
+1                            19.2              80.84
+2                            32.8              67.20
+3                            27.3              72.67
+4                            15.8              84.19
+5                            20.0              80.02
+6                             6.3              93.67
+  Body.Protein.Content..Protein..... Visceral.Fat.Rating..VFR. Bone.Mass..BM.
+1                              18.88                         9            3.7
+2                              16.68                        15            3.2
+3                              16.35                        15            3.3
+4                              16.90                         6            2.9
+5                              16.81                         8            3.5
+6                              18.48                        12            2.4
+  Muscle.Mass..MM. Obesity.... Total.Fat.Content..TFC. Visceral.Fat.Area..VFA.
+1             71.4        23.4                    17.8                    10.6
+2             60.3        38.8                    31.0                    18.4
+3             62.9        41.7                    24.9                    16.2
+4             54.1         9.0                    10.7                     6.5
+5             68.2        28.6                    17.9                    10.4
+6             43.5         7.4                     3.1                     0.9
+  Visceral.Muscle.Area..VMA...Kg. Hepatic.Fat.Accumulation..HFA. Glucose
+1                            39.7                              0     102
+2                            32.7                              0      94
+3                            34.0                              0     103
+4                            29.2                              1      69
+5                            37.4                              2     109
+6                            25.9                              0      74
+  Total.Cholesterol..TC. Low.Density.Lipoprotein..LDL.
+1                    250                           175
+2                    172                           108
+3                    179                           124
+4                    173                            73
+5                    205                           154
+6                    133                            91
+  High.Density.Lipoprotein..HDL. Triglyceride Aspartat.Aminotransferaz..AST.
+1                             40          134                             20
+2                             43          103                             14
+3                             43           69                             18
+4                             59           53                             20
+5                             30          326                             27
+6                             30           65                             13
+  Alanin.Aminotransferaz..ALT. Alkaline.Phosphatase..ALP. Creatinine
+1                           22                         87       0.82
+2                           13                         46       0.87
+3                           14                         66       1.25
+4                           12                         34       1.02
+5                           54                         71       0.82
+6                           13                         60       1.46
+  Glomerular.Filtration.Rate..GFR. C.Reactive.Protein..CRP. Hemoglobin..HGB.
+1                           112.47                        0             16.0
+2                           107.10                        0             14.4
+3                            65.51                        0             16.2
+4                            94.10                        0             15.4
+5                           112.47                        0             16.8
+6                            43.74                        0             11.0
+  Vitamin.D
+1      33.0
+2      25.0
+3      30.2
+4      35.4
+5      40.6
+6      45.8</code></pre>
+</div>
+</div>
+<p>Gallstone status is defined by 1 (presence of gallstone) or 0 (absence of gallstone).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(gall<span class="sc">$</span>Gallstone.Status)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0 1</code></pre>
+</div>
+</div>
+<p>No missing qualities</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(gall))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                              Gallstone.Status 
+                                             0 
+                                           Age 
+                                             0 
+                                        Gender 
+                                             0 
+                                   Comorbidity 
+                                             0 
+                 Coronary.Artery.Disease..CAD. 
+                                             0 
+                                Hypothyroidism 
+                                             0 
+                                Hyperlipidemia 
+                                             0 
+                        Diabetes.Mellitus..DM. 
+                                             0 
+                                        Height 
+                                             0 
+                                        Weight 
+                                             0 
+                         Body.Mass.Index..BMI. 
+                                             0 
+                        Total.Body.Water..TBW. 
+                                             0 
+                     Extracellular.Water..ECW. 
+                                             0 
+                     Intracellular.Water..ICW. 
+                                             0 
+Extracellular.Fluid.Total.Body.Water..ECF.TBW. 
+                                             0 
+               Total.Body.Fat.Ratio..TBFR..... 
+                                             0 
+                            Lean.Mass..LM..... 
+                                             0 
+            Body.Protein.Content..Protein..... 
+                                             0 
+                     Visceral.Fat.Rating..VFR. 
+                                             0 
+                                Bone.Mass..BM. 
+                                             0 
+                              Muscle.Mass..MM. 
+                                             0 
+                                   Obesity.... 
+                                             0 
+                       Total.Fat.Content..TFC. 
+                                             0 
+                       Visceral.Fat.Area..VFA. 
+                                             0 
+               Visceral.Muscle.Area..VMA...Kg. 
+                                             0 
+                Hepatic.Fat.Accumulation..HFA. 
+                                             0 
+                                       Glucose 
+                                             0 
+                        Total.Cholesterol..TC. 
+                                             0 
+                 Low.Density.Lipoprotein..LDL. 
+                                             0 
+                High.Density.Lipoprotein..HDL. 
+                                             0 
+                                  Triglyceride 
+                                             0 
+                Aspartat.Aminotransferaz..AST. 
+                                             0 
+                  Alanin.Aminotransferaz..ALT. 
+                                             0 
+                    Alkaline.Phosphatase..ALP. 
+                                             0 
+                                    Creatinine 
+                                             0 
+              Glomerular.Filtration.Rate..GFR. 
+                                             0 
+                      C.Reactive.Protein..CRP. 
+                                             0 
+                              Hemoglobin..HGB. 
+                                             0 
+                                     Vitamin.D 
+                                             0 </code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="histograms" class="level2">
+<h2 class="anchored" data-anchor-id="histograms">Histograms</h2>
+<section id="age" class="level3">
+<h3 class="anchored" data-anchor-id="age">Age</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gall, <span class="fu">aes</span>(<span class="at">x =</span> Age, <span class="at">fill =</span> <span class="fu">factor</span>(Gallstone.Status))) <span class="sc">+</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">position =</span> <span class="st">"identity"</span>) <span class="sc">+</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"0"</span> <span class="ot">=</span> <span class="st">"blue"</span>,<span class="st">"1"</span> <span class="ot">=</span> <span class="st">"red"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`stat_bin()` using `bins = 30`. Pick better value `binwidth`.</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="vitamin-d" class="level3">
+<h3 class="anchored" data-anchor-id="vitamin-d">Vitamin D</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gall, <span class="fu">aes</span>(<span class="at">x =</span> Vitamin.D, <span class="at">fill =</span> <span class="fu">factor</span>(Gallstone.Status))) <span class="sc">+</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">position =</span> <span class="st">"identity"</span>) <span class="sc">+</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"0"</span> <span class="ot">=</span> <span class="st">"blue"</span>,<span class="st">"1"</span> <span class="ot">=</span> <span class="st">"red"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`stat_bin()` using `bins = 30`. Pick better value `binwidth`.</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="height" class="level3">
+<h3 class="anchored" data-anchor-id="height">Height</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gall, <span class="fu">aes</span>(<span class="at">x =</span> Height, <span class="at">fill =</span> <span class="fu">factor</span>(Gallstone.Status))) <span class="sc">+</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">position =</span> <span class="st">"identity"</span>) <span class="sc">+</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"0"</span> <span class="ot">=</span> <span class="st">"blue"</span>,<span class="st">"1"</span> <span class="ot">=</span> <span class="st">"red"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`stat_bin()` using `bins = 30`. Pick better value `binwidth`.</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="weight" class="level3">
+<h3 class="anchored" data-anchor-id="weight">Weight</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gall, <span class="fu">aes</span>(<span class="at">x =</span> Weight, <span class="at">fill =</span> <span class="fu">factor</span>(Gallstone.Status))) <span class="sc">+</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">position =</span> <span class="st">"identity"</span>) <span class="sc">+</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"0"</span> <span class="ot">=</span> <span class="st">"blue"</span>,<span class="st">"1"</span> <span class="ot">=</span> <span class="st">"red"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`stat_bin()` using `bins = 30`. Pick better value `binwidth`.</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="bmi" class="level3">
+<h3 class="anchored" data-anchor-id="bmi">BMI</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gall, <span class="fu">aes</span>(<span class="at">x =</span> Body.Mass.Index..BMI., <span class="at">fill =</span> <span class="fu">factor</span>(Gallstone.Status))) <span class="sc">+</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">position =</span> <span class="st">"identity"</span>) <span class="sc">+</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"0"</span> <span class="ot">=</span> <span class="st">"blue"</span>,<span class="st">"1"</span> <span class="ot">=</span> <span class="st">"red"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`stat_bin()` using `bins = 30`. Pick better value `binwidth`.</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="tbw" class="level3">
+<h3 class="anchored" data-anchor-id="tbw">TBW</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gall, <span class="fu">aes</span>(<span class="at">x =</span> Total.Body.Water..TBW., <span class="at">fill =</span> <span class="fu">factor</span>(Gallstone.Status))) <span class="sc">+</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">position =</span> <span class="st">"identity"</span>) <span class="sc">+</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"0"</span> <span class="ot">=</span> <span class="st">"blue"</span>,<span class="st">"1"</span> <span class="ot">=</span> <span class="st">"red"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`stat_bin()` using `bins = 30`. Pick better value `binwidth`.</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="extracellular-water" class="level3">
+<h3 class="anchored" data-anchor-id="extracellular-water">Extracellular Water</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gall, <span class="fu">aes</span>(<span class="at">x =</span> Extracellular.Water..ECW., <span class="at">fill =</span> <span class="fu">factor</span>(Gallstone.Status))) <span class="sc">+</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">position =</span> <span class="st">"identity"</span>) <span class="sc">+</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"0"</span> <span class="ot">=</span> <span class="st">"blue"</span>,<span class="st">"1"</span> <span class="ot">=</span> <span class="st">"red"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`stat_bin()` using `bins = 30`. Pick better value `binwidth`.</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="correlations" class="level2">
+<h2 class="anchored" data-anchor-id="correlations">Correlations</h2>
+<p>Positive correlation between weight and hemoglobin.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>gall<span class="sc">$</span>Gallstone.Status <span class="ot">&lt;-</span> <span class="fu">factor</span>(gall<span class="sc">$</span>Gallstone.Status)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gall, <span class="fu">aes</span>(Weight,Hemoglobin..HGB., <span class="at">color =</span> Gallstone.Status)) <span class="sc">+</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"blue"</span>,<span class="st">"red"</span>)) <span class="sc">+</span></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Correlation: Weight and Hemoglobin"</span>,</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Weight"</span>,</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Hemoglobin"</span>,</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Gallstone.Status"</span></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`geom_smooth()` using formula = 'y ~ x'</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Slight positive correlation between creatinine and triglyceride</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gall, <span class="fu">aes</span>(Creatinine,Triglyceride, <span class="at">color =</span> Gallstone.Status)) <span class="sc">+</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"blue"</span>, <span class="st">"red"</span>)) <span class="sc">+</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Correlation: Creatinine and Triglyceride"</span>,</span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Creatinine"</span>,</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Triglyceride"</span>,</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Gallstone.Status"</span></span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`geom_smooth()` using formula = 'y ~ x'</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Positive correlation between Bone Mass and Muscle Mass</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gall, <span class="fu">aes</span>(Bone.Mass..BM.,Muscle.Mass..MM., <span class="at">color =</span> Gallstone.Status)) <span class="sc">+</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"blue"</span>, <span class="st">"red"</span>)) <span class="sc">+</span></span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Correlation: Bone Mass and Muscle Mass"</span>,</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Bone Mass"</span>,</span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Muscle Mass"</span>,</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Gallstone.Status"</span></span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`geom_smooth()` using formula = 'y ~ x'</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>No correlation between ALP and AST, if they don’t have gallstones. Slight positive correlation between ALP and AST, if they have gallstones.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gall, <span class="fu">aes</span>(Alkaline.Phosphatase..ALP.,Aspartat.Aminotransferaz..AST. , <span class="at">color =</span> Gallstone.Status)) <span class="sc">+</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"blue"</span>, <span class="st">"red"</span>)) <span class="sc">+</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Correlation: ALP and AST"</span>,</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"ALP"</span>,</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"AST"</span>,</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Gallstone.Status"</span></span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`geom_smooth()` using formula = 'y ~ x'</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-17-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="cart-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="cart-analysis">CART Analysis</h2>
+<section id="create-separate-training-dataset-and-test-dataset" class="level3">
+<h3 class="anchored" data-anchor-id="create-separate-training-dataset-and-test-dataset">Create separate training dataset and test dataset</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">69</span>)</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>permutation <span class="ot">&lt;-</span> gall[<span class="fu">sample</span>(<span class="fu">dim</span>(gall)[<span class="dv">1</span>], <span class="fu">dim</span>(gall)[<span class="dv">1</span>], <span class="at">replace =</span> F),]</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>validation <span class="ot">&lt;-</span> permutation[<span class="dv">1</span><span class="sc">:</span><span class="fu">floor</span>(.<span class="dv">75</span> <span class="sc">*</span> <span class="fu">dim</span>(gall)[<span class="dv">1</span>]),]</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> permutation[(<span class="fu">floor</span>(.<span class="dv">75</span><span class="sc">*</span><span class="fu">dim</span>(gall)[<span class="dv">1</span>])<span class="sc">+</span><span class="dv">1</span>)<span class="sc">:</span><span class="fu">dim</span>(gall)[<span class="dv">1</span>],]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="create-simple-regression-tree-cart" class="level3">
+<h3 class="anchored" data-anchor-id="create-simple-regression-tree-cart">Create simple regression tree (CART)</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>simp <span class="ot">&lt;-</span> <span class="fu">rpart</span>(Gallstone.Status <span class="sc">~</span> ., <span class="at">data =</span> validation, <span class="at">method =</span> <span class="st">"class"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="print-cart" class="level3">
+<h3 class="anchored" data-anchor-id="print-cart">Print CART</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(simp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>n= 239 
+
+node), split, n, loss, yval, (yprob)
+      * denotes terminal node
+
+ 1) root 239 115 1 (0.4811715 0.5188285)  
+   2) C.Reactive.Protein..CRP.&lt; 0.585 145  44 0 (0.6965517 0.3034483)  
+     4) Bone.Mass..BM.&gt;=2.75 77  11 0 (0.8571429 0.1428571) *
+     5) Bone.Mass..BM.&lt; 2.75 68  33 0 (0.5147059 0.4852941)  
+      10) Visceral.Muscle.Area..VMA...Kg.&lt; 28.95 51  18 0 (0.6470588 0.3529412)  
+        20) Hemoglobin..HGB.&gt;=12.55 33   6 0 (0.8181818 0.1818182) *
+        21) Hemoglobin..HGB.&lt; 12.55 18   6 1 (0.3333333 0.6666667) *
+      11) Visceral.Muscle.Area..VMA...Kg.&gt;=28.95 17   2 1 (0.1176471 0.8823529) *
+   3) C.Reactive.Protein..CRP.&gt;=0.585 94  14 1 (0.1489362 0.8510638)  
+     6) C.Reactive.Protein..CRP.&lt; 2.345 47  13 1 (0.2765957 0.7234043)  
+      12) Extracellular.Fluid.Total.Body.Water..ECF.TBW.&gt;=44.5 9   2 0 (0.7777778 0.2222222) *
+      13) Extracellular.Fluid.Total.Body.Water..ECF.TBW.&lt; 44.5 38   6 1 (0.1578947 0.8421053) *
+     7) C.Reactive.Protein..CRP.&gt;=2.345 47   1 1 (0.0212766 0.9787234) *</code></pre>
+</div>
+</div>
+</section>
+<section id="plot-cart" class="level3">
+<h3 class="anchored" data-anchor-id="plot-cart">Plot CART</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rpart.plot</span>(simp, <span class="at">extra =</span> <span class="dv">101</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="test-error-rate" class="level3">
+<h3 class="anchored" data-anchor-id="test-error-rate">Test error rate</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>simp_predict <span class="ot">&lt;-</span> <span class="fu">predict</span>(simp, <span class="at">type =</span> <span class="st">"class"</span>)</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(simp_predict, validation<span class="sc">$</span>Gallstone.Status)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            
+simp_predict   0   1
+           0 100  19
+           1  15 105</code></pre>
+</div>
+</div>
+<p>It has 10.65% error</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(simp_predict<span class="sc">!=</span>validation<span class="sc">$</span>Gallstone.Status)<span class="sc">/</span><span class="fu">dim</span>(gall)[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.1065831</code></pre>
+</div>
+</div>
+</section>
+<section id="create-complex-cart-this-will-likely-be-overfitted" class="level3">
+<h3 class="anchored" data-anchor-id="create-complex-cart-this-will-likely-be-overfitted">Create complex CART (this will likely be overfitted)</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>comp <span class="ot">&lt;-</span> <span class="fu">rpart</span>(Gallstone.Status <span class="sc">~</span> ., <span class="at">data =</span> validation, <span class="at">method =</span> <span class="st">"class"</span>, <span class="at">control =</span> <span class="fu">rpart.control</span>(<span class="at">cp=</span><span class="dv">0</span>, <span class="at">minsplit=</span><span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="print-full-cart" class="level3">
+<h3 class="anchored" data-anchor-id="print-full-cart">Print full Cart</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(comp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>n= 239 
+
+node), split, n, loss, yval, (yprob)
+      * denotes terminal node
+
+   1) root 239 115 1 (0.48117155 0.51882845)  
+     2) C.Reactive.Protein..CRP.&lt; 0.585 145  44 0 (0.69655172 0.30344828)  
+       4) Bone.Mass..BM.&gt;=2.75 77  11 0 (0.85714286 0.14285714)  
+         8) Alkaline.Phosphatase..ALP.&lt; 110.5 74   8 0 (0.89189189 0.10810811)  
+          16) Total.Body.Water..TBW.&gt;=36.3 72   6 0 (0.91666667 0.08333333)  
+            32) Weight&lt; 115.4 69   4 0 (0.94202899 0.05797101)  
+              64) Glomerular.Filtration.Rate..GFR.&gt;=68.575 68   3 0 (0.95588235 0.04411765)  
+               128) Visceral.Muscle.Area..VMA...Kg.&gt;=28.35811 66   2 0 (0.96969697 0.03030303)  
+                 256) High.Density.Lipoprotein..HDL.&lt; 44.5 45   0 0 (1.00000000 0.00000000) *
+                 257) High.Density.Lipoprotein..HDL.&gt;=44.5 21   2 0 (0.90476190 0.09523810)  
+                   514) Extracellular.Water..ECW.&lt; 20.75 20   1 0 (0.95000000 0.05000000)  
+                    1028) Glomerular.Filtration.Rate..GFR.&lt; 118.34 19   0 0 (1.00000000 0.00000000) *
+                    1029) Glomerular.Filtration.Rate..GFR.&gt;=118.34 1   0 1 (0.00000000 1.00000000) *
+                   515) Extracellular.Water..ECW.&gt;=20.75 1   0 1 (0.00000000 1.00000000) *
+               129) Visceral.Muscle.Area..VMA...Kg.&lt; 28.35811 2   1 0 (0.50000000 0.50000000)  
+                 258) Age&lt; 39.5 1   0 0 (1.00000000 0.00000000) *
+                 259) Age&gt;=39.5 1   0 1 (0.00000000 1.00000000) *
+              65) Glomerular.Filtration.Rate..GFR.&lt; 68.575 1   0 1 (0.00000000 1.00000000) *
+            33) Weight&gt;=115.4 3   1 1 (0.33333333 0.66666667)  
+              66) Age&gt;=56.5 1   0 0 (1.00000000 0.00000000) *
+              67) Age&lt; 56.5 2   0 1 (0.00000000 1.00000000) *
+          17) Total.Body.Water..TBW.&lt; 36.3 2   0 1 (0.00000000 1.00000000) *
+         9) Alkaline.Phosphatase..ALP.&gt;=110.5 3   0 1 (0.00000000 1.00000000) *
+       5) Bone.Mass..BM.&lt; 2.75 68  33 0 (0.51470588 0.48529412)  
+        10) Visceral.Muscle.Area..VMA...Kg.&lt; 28.95 51  18 0 (0.64705882 0.35294118)  
+          20) Hemoglobin..HGB.&gt;=12.55 33   6 0 (0.81818182 0.18181818)  
+            40) Body.Mass.Index..BMI.&lt; 25.4 16   0 0 (1.00000000 0.00000000) *
+            41) Body.Mass.Index..BMI.&gt;=25.4 17   6 0 (0.64705882 0.35294118)  
+              82) Extracellular.Water..ECW.&gt;=15.2 9   0 0 (1.00000000 0.00000000) *
+              83) Extracellular.Water..ECW.&lt; 15.2 8   2 1 (0.25000000 0.75000000)  
+               166) Age&gt;=60.5 3   1 0 (0.66666667 0.33333333)  
+                 332) Age&lt; 66 2   0 0 (1.00000000 0.00000000) *
+                 333) Age&gt;=66 1   0 1 (0.00000000 1.00000000) *
+               167) Age&lt; 60.5 5   0 1 (0.00000000 1.00000000) *
+          21) Hemoglobin..HGB.&lt; 12.55 18   6 1 (0.33333333 0.66666667)  
+            42) Extracellular.Water..ECW.&gt;=15.45 3   0 0 (1.00000000 0.00000000) *
+            43) Extracellular.Water..ECW.&lt; 15.45 15   3 1 (0.20000000 0.80000000)  
+              86) Vitamin.D&gt;=30.55 2   0 0 (1.00000000 0.00000000) *
+              87) Vitamin.D&lt; 30.55 13   1 1 (0.07692308 0.92307692)  
+               174) Coronary.Artery.Disease..CAD.&gt;=0.5 1   0 0 (1.00000000 0.00000000) *
+               175) Coronary.Artery.Disease..CAD.&lt; 0.5 12   0 1 (0.00000000 1.00000000) *
+        11) Visceral.Muscle.Area..VMA...Kg.&gt;=28.95 17   2 1 (0.11764706 0.88235294)  
+          22) Extracellular.Water..ECW.&lt; 11 1   0 0 (1.00000000 0.00000000) *
+          23) Extracellular.Water..ECW.&gt;=11 16   1 1 (0.06250000 0.93750000)  
+            46) Creatinine&lt; 0.585 1   0 0 (1.00000000 0.00000000) *
+            47) Creatinine&gt;=0.585 15   0 1 (0.00000000 1.00000000) *
+     3) C.Reactive.Protein..CRP.&gt;=0.585 94  14 1 (0.14893617 0.85106383)  
+       6) C.Reactive.Protein..CRP.&lt; 2.345 47  13 1 (0.27659574 0.72340426)  
+        12) Extracellular.Fluid.Total.Body.Water..ECF.TBW.&gt;=44.5 9   2 0 (0.77777778 0.22222222)  
+          24) Body.Mass.Index..BMI.&gt;=29 7   0 0 (1.00000000 0.00000000) *
+          25) Body.Mass.Index..BMI.&lt; 29 2   0 1 (0.00000000 1.00000000) *
+        13) Extracellular.Fluid.Total.Body.Water..ECF.TBW.&lt; 44.5 38   6 1 (0.15789474 0.84210526)  
+          26) Visceral.Muscle.Area..VMA...Kg.&gt;=37.45 2   0 0 (1.00000000 0.00000000) *
+          27) Visceral.Muscle.Area..VMA...Kg.&lt; 37.45 36   4 1 (0.11111111 0.88888889)  
+            54) Total.Fat.Content..TFC.&lt; 17.8 12   4 1 (0.33333333 0.66666667)  
+             108) Visceral.Muscle.Area..VMA...Kg.&gt;=31.9 3   0 0 (1.00000000 0.00000000) *
+             109) Visceral.Muscle.Area..VMA...Kg.&lt; 31.9 9   1 1 (0.11111111 0.88888889)  
+               218) Weight&lt; 60.35 1   0 0 (1.00000000 0.00000000) *
+               219) Weight&gt;=60.35 8   0 1 (0.00000000 1.00000000) *
+            55) Total.Fat.Content..TFC.&gt;=17.8 24   0 1 (0.00000000 1.00000000) *
+       7) C.Reactive.Protein..CRP.&gt;=2.345 47   1 1 (0.02127660 0.97872340)  
+        14) Age&lt; 28.5 1   0 0 (1.00000000 0.00000000) *
+        15) Age&gt;=28.5 46   0 1 (0.00000000 1.00000000) *</code></pre>
+</div>
+</div>
+</section>
+<section id="plot-full-cart" class="level3">
+<h3 class="anchored" data-anchor-id="plot-full-cart">Plot full Cart</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rpart.plot</span>(comp, <span class="at">extra =</span> <span class="dv">101</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-26-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="test-error-rate-complex-cart" class="level3">
+<h3 class="anchored" data-anchor-id="test-error-rate-complex-cart">Test error rate (complex cart)</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>comp_predict <span class="ot">&lt;-</span> <span class="fu">predict</span>(comp, <span class="at">type =</span> <span class="st">"class"</span>)</span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(comp_predict , validation<span class="sc">$</span>Gallstone.Status)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            
+comp_predict   0   1
+           0 115   0
+           1   0 124</code></pre>
+</div>
+</div>
+<p>It has 0% error</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(comp_predict<span class="sc">!=</span>validation<span class="sc">$</span>Gallstone.Status)<span class="sc">/</span><span class="fu">dim</span>(gall)[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="k-fold-cross-validation" class="level2">
+<h2 class="anchored" data-anchor-id="k-fold-cross-validation">K-fold cross-validation</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>kmer <span class="ot">&lt;-</span> <span class="dv">10</span></span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>group <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span>kmer,<span class="at">length.out =</span> <span class="fu">dim</span>(validation)[<span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="simple-cart-cross-validation" class="level3">
+<h3 class="anchored" data-anchor-id="simple-cart-cross-validation">Simple CART cross-validation</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>simp_kmer <span class="ot">&lt;-</span> <span class="cn">NA</span><span class="sc">*</span><span class="fu">numeric</span>(kmer)</span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>kmer)</span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>  simp_model <span class="ot">&lt;-</span> <span class="fu">rpart</span>(Gallstone.Status <span class="sc">~</span> ., <span class="at">data =</span> validation[group<span class="sc">!=</span> n,], <span class="at">method =</span> <span class="st">"class"</span>)</span>
+<span id="cb65-5"><a href="#cb65-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># prediction values</span></span>
+<span id="cb65-6"><a href="#cb65-6" aria-hidden="true" tabindex="-1"></a>  pred_simp <span class="ot">&lt;-</span> <span class="fu">predict</span>(simp_model, validation[group<span class="sc">==</span>n,],<span class="at">type =</span> <span class="st">"class"</span>)</span>
+<span id="cb65-7"><a href="#cb65-7" aria-hidden="true" tabindex="-1"></a>  simp_kmer[n] <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_simp<span class="sc">!=</span>validation<span class="sc">$</span>Gallstone.Status[group <span class="sc">==</span>n])<span class="sc">/</span><span class="fu">sum</span>(group<span class="sc">==</span>n)</span>
+<span id="cb65-8"><a href="#cb65-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb65-9"><a href="#cb65-9" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(simp_kmer)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2887681</code></pre>
+</div>
+</div>
+</section>
+<section id="complex-cart-cross-validation" class="level3">
+<h3 class="anchored" data-anchor-id="complex-cart-cross-validation">Complex CART cross-validation</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>comp_kmer <span class="ot">&lt;-</span> <span class="cn">NA</span> <span class="sc">*</span> kmer</span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>kmer)</span>
+<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>  comp_model <span class="ot">&lt;-</span> <span class="fu">rpart</span>(Gallstone.Status <span class="sc">~</span> ., <span class="at">data =</span> validation[group<span class="sc">!=</span> n,], <span class="at">method =</span> <span class="st">"class"</span>,<span class="at">control =</span> <span class="fu">rpart.control</span>(<span class="at">cp=</span><span class="dv">0</span>, <span class="at">minsplit=</span><span class="dv">1</span>))</span>
+<span id="cb67-5"><a href="#cb67-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># prediction values</span></span>
+<span id="cb67-6"><a href="#cb67-6" aria-hidden="true" tabindex="-1"></a>  pred_comp <span class="ot">&lt;-</span> <span class="fu">predict</span>(comp_model, validation[group<span class="sc">==</span>n,], <span class="at">type =</span> <span class="st">"class"</span>)</span>
+<span id="cb67-7"><a href="#cb67-7" aria-hidden="true" tabindex="-1"></a>  comp_kmer[n] <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_comp<span class="sc">!=</span>validation<span class="sc">$</span>Gallstone.Status[group <span class="sc">==</span>n])<span class="sc">/</span><span class="fu">sum</span>(group<span class="sc">==</span>n)</span>
+<span id="cb67-8"><a href="#cb67-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb67-9"><a href="#cb67-9" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(comp_kmer)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2762681</code></pre>
+</div>
+</div>
+<section id="is-the-out-of-sample-error-rate-from-this-cross-validation-exercise-higher-or-lower-for-the-two-models-than-the-within-sample-error-rate-computed-previously" class="level4">
+<h4 class="anchored" data-anchor-id="is-the-out-of-sample-error-rate-from-this-cross-validation-exercise-higher-or-lower-for-the-two-models-than-the-within-sample-error-rate-computed-previously">Is the out-of-sample error rate from this cross validation exercise higher or lower, for the two models, than the within-sample error rate computed previously?</h4>
+<p>The out-of-sample error rate is higher than either of the within-sample error rates computed previously.</p>
+</section>
+<section id="for-which-model-was-the-within-sample-error-rate-lower" class="level4">
+<h4 class="anchored" data-anchor-id="for-which-model-was-the-within-sample-error-rate-lower">For which model was the within-sample error rate lower?</h4>
+<p>The complex CART has the lower rate (0%)</p>
+</section>
+<section id="for-which-model-was-the-out-of-sample-error-rate-lower" class="level4">
+<h4 class="anchored" data-anchor-id="for-which-model-was-the-out-of-sample-error-rate-lower">For which model was the out-of-sample error rate lower?</h4>
+<p>The complex CART has the lower rate (27.63%)</p>
+</section>
+<section id="what-does-this-tell-you-about-the-two-models-with-regard-to-overfitting-and-complexity" class="level4">
+<h4 class="anchored" data-anchor-id="what-does-this-tell-you-about-the-two-models-with-regard-to-overfitting-and-complexity">What does this tell you about the two models with regard to overfitting and complexity?</h4>
+<p>The more complex CART (or at least, adding more complexity to the CART) might be a better fit than the simpler model.</p>
+</section>
+<section id="how-do-these-results-compare-to-what-was-obtained-for-the-breast-cancer-data-in-class" class="level4">
+<h4 class="anchored" data-anchor-id="how-do-these-results-compare-to-what-was-obtained-for-the-breast-cancer-data-in-class">How do these results compare to what was obtained for the breast cancer data in class?</h4>
+<p>The breast cancer data in class suggests that the simple CART is the better model than the complex CART, due to the issues the complex CART has in being over-fitted. This contrasts with the data I have, where it appears adding at least a little complexity to the CART will improve the model.</p>
+</section>
+</section>
+</section>
+<section id="pruning" class="level2">
+<h2 class="anchored" data-anchor-id="pruning">Pruning</h2>
+<section id="use-plotcp" class="level3">
+<h3 class="anchored" data-anchor-id="use-plotcp">Use plotcp()</h3>
+<p>The deepest value on the y-axis is 0.034 on x-axis.</p>
+<p>The leftmost plotted dot that is still below the dash line is 0.17 on the x-axis.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotcp</span>(simp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-32-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="use-printcp" class="level3">
+<h3 class="anchored" data-anchor-id="use-printcp">Use printcp()</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">printcp</span>(simp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Classification tree:
+rpart(formula = Gallstone.Status ~ ., data = validation, method = "class")
+
+Variables actually used in tree construction:
+[1] Bone.Mass..BM.                                
+[2] C.Reactive.Protein..CRP.                      
+[3] Extracellular.Fluid.Total.Body.Water..ECF.TBW.
+[4] Hemoglobin..HGB.                              
+[5] Visceral.Muscle.Area..VMA...Kg.               
+
+Root node error: 115/239 = 0.48117
+
+n= 239 
+
+        CP nsplit rel error  xerror     xstd
+1 0.495652      0   1.00000 1.10435 0.067083
+2 0.056522      1   0.50435 0.56522 0.059818
+3 0.052174      3   0.39130 0.57391 0.060103
+4 0.021739      4   0.33913 0.53913 0.058923
+5 0.010000      6   0.29565 0.60000 0.060919</code></pre>
+</div>
+</div>
+</section>
+<section id="fit-the-model-with-the-lowest-x-error-cp-0.034" class="level3">
+<h3 class="anchored" data-anchor-id="fit-the-model-with-the-lowest-x-error-cp-0.034">Fit the model (with the lowest x-error, cp =0.034)</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>pruned_01 <span class="ot">&lt;-</span> <span class="fu">rpart</span>(Gallstone.Status <span class="sc">~</span> ., <span class="at">data =</span> validation[group<span class="sc">!=</span> n,], <span class="at">method =</span> <span class="st">"class"</span>, <span class="at">control =</span> <span class="fu">rpart.control</span>(<span class="at">cp =</span> <span class="fl">0.034</span>, <span class="at">minsplit =</span> <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="plot-models" class="level3">
+<h3 class="anchored" data-anchor-id="plot-models">Plot models</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rpart.plot</span>(pruned_01, <span class="at">extra =</span> <span class="dv">101</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-35-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="cross-validation-as-pruned-tree" class="level3">
+<h3 class="anchored" data-anchor-id="cross-validation-as-pruned-tree">Cross-validation as pruned tree</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a>prune_01_kmer <span class="ot">&lt;-</span> <span class="cn">NA</span> <span class="sc">*</span> kmer</span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>kmer)</span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a>  pruned_model_01 <span class="ot">&lt;-</span> <span class="fu">rpart</span>(Gallstone.Status <span class="sc">~</span> ., <span class="at">data =</span> validation[group<span class="sc">!=</span> n,], <span class="at">method =</span> <span class="st">"class"</span>, <span class="at">control =</span> <span class="fu">rpart.control</span>(<span class="at">cp =</span> <span class="fl">0.034</span>, <span class="at">minsplit =</span> <span class="dv">1</span>))</span>
+<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># prediction values</span></span>
+<span id="cb74-6"><a href="#cb74-6" aria-hidden="true" tabindex="-1"></a>  pred_prune_01 <span class="ot">&lt;-</span> <span class="fu">predict</span>(pruned_model_01, validation[group<span class="sc">==</span>n,], <span class="at">type =</span> <span class="st">"class"</span>)</span>
+<span id="cb74-7"><a href="#cb74-7" aria-hidden="true" tabindex="-1"></a>  prune_01_kmer[n] <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_prune_01<span class="sc">!=</span>validation<span class="sc">$</span>Gallstone.Status[group <span class="sc">==</span>n])<span class="sc">/</span><span class="fu">sum</span>(group<span class="sc">==</span>n)</span>
+<span id="cb74-8"><a href="#cb74-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb74-9"><a href="#cb74-9" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(prune_01_kmer)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2592391</code></pre>
+</div>
+</div>
+<p>The pruned tree improves over the simple and the complex tree models (25.9% error rate)</p>
+</section>
+<section id="fit-the-model-with-the-most-left-x-error-still-below-the-line" class="level3">
+<h3 class="anchored" data-anchor-id="fit-the-model-with-the-most-left-x-error-still-below-the-line">Fit the model (with the most left x-error still below the line)</h3>
+<p>I first tried this analysis before the class period, so I didn’t realize this was done to avoid overfitting in the model.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a>pruned_02 <span class="ot">&lt;-</span> <span class="fu">rpart</span>(Gallstone.Status <span class="sc">~</span> ., <span class="at">data =</span> validation[group<span class="sc">!=</span> n,], <span class="at">method =</span> <span class="st">"class"</span>, <span class="at">control =</span> <span class="fu">rpart.control</span>(<span class="at">cp =</span> <span class="fl">0.17</span>, <span class="at">minsplit =</span> <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="plot-models-1" class="level3">
+<h3 class="anchored" data-anchor-id="plot-models-1">Plot models</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rpart.plot</span>(pruned_02, <span class="at">extra =</span> <span class="dv">101</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-38-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="cross-validation-as-pruned-tree-1" class="level3">
+<h3 class="anchored" data-anchor-id="cross-validation-as-pruned-tree-1">Cross-validation as pruned tree</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>prune_kmer_2 <span class="ot">&lt;-</span> <span class="cn">NA</span> <span class="sc">*</span> kmer</span>
+<span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>kmer)</span>
+<span id="cb78-3"><a href="#cb78-3" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb78-4"><a href="#cb78-4" aria-hidden="true" tabindex="-1"></a>  pruned_model_02 <span class="ot">&lt;-</span> <span class="fu">rpart</span>(Gallstone.Status <span class="sc">~</span> ., <span class="at">data =</span> validation[group<span class="sc">!=</span> n,], <span class="at">method =</span> <span class="st">"class"</span>, <span class="at">control =</span> <span class="fu">rpart.control</span>(<span class="at">cp =</span> <span class="fl">0.17</span>, <span class="at">minsplit =</span> <span class="dv">1</span>))</span>
+<span id="cb78-5"><a href="#cb78-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># prediction values</span></span>
+<span id="cb78-6"><a href="#cb78-6" aria-hidden="true" tabindex="-1"></a>  pred_prune_02 <span class="ot">&lt;-</span> <span class="fu">predict</span>(pruned_model_02, validation[group<span class="sc">==</span>n,], <span class="at">type =</span> <span class="st">"class"</span>)</span>
+<span id="cb78-7"><a href="#cb78-7" aria-hidden="true" tabindex="-1"></a>  prune_kmer_2[n] <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_prune_02<span class="sc">!=</span>validation<span class="sc">$</span>Gallstone.Status[group <span class="sc">==</span>n])<span class="sc">/</span><span class="fu">sum</span>(group<span class="sc">==</span>n)</span>
+<span id="cb78-8"><a href="#cb78-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb78-9"><a href="#cb78-9" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(prune_kmer_2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2757246</code></pre>
+</div>
+</div>
+<p>And this error rate (27.6%) is actually worse than the previous pruned model, so maybe the previous model (pruned_model_01, 25.9%) is actually the better fit here.</p>
+</section>
+</section>
+<section id="bagging" class="level2">
+<h2 class="anchored" data-anchor-id="bagging">Bagging</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a>t_bag <span class="ot">&lt;-</span> ipred<span class="sc">::</span><span class="fu">bagging</span>(Gallstone.Status <span class="sc">~</span> .,<span class="at">data =</span> validation, <span class="at">nbagg =</span> <span class="dv">500</span>, <span class="at">coob =</span> T, <span class="at">method =</span> <span class="st">"class"</span>, <span class="at">control =</span> <span class="fu">rpart.control</span>(<span class="at">cp =</span> <span class="dv">0</span>,<span class="at">minsplit =</span> <span class="dv">1</span>, <span class="at">xval =</span> <span class="dv">0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a>bag_predict <span class="ot">&lt;-</span> ipred<span class="sc">:::</span><span class="fu">predict.classbagg</span>(t_bag)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Using bagging reduces the error rate to 22.18%, a remarkable improvement.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(bag_predict<span class="sc">!=</span>validation<span class="sc">$</span>Gallstone.Status)<span class="sc">/</span><span class="fu">dim</span>(validation)[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2426778</code></pre>
+</div>
+</div>
+<section id="cross-validation-for-bagging-for-the-sake-of-being-consistent" class="level3">
+<h3 class="anchored" data-anchor-id="cross-validation-for-bagging-for-the-sake-of-being-consistent">Cross-validation for bagging (for the sake of being consistent)</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb84"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a>bag_kmer <span class="ot">&lt;-</span> <span class="cn">NA</span> <span class="sc">*</span> kmer</span>
+<span id="cb84-2"><a href="#cb84-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>kmer)</span>
+<span id="cb84-3"><a href="#cb84-3" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb84-4"><a href="#cb84-4" aria-hidden="true" tabindex="-1"></a>  bag <span class="ot">&lt;-</span> ipred<span class="sc">::</span><span class="fu">bagging</span>(Gallstone.Status <span class="sc">~</span> .,<span class="at">data =</span> validation[group<span class="sc">!=</span>n,], <span class="at">nbagg =</span> <span class="dv">500</span>, <span class="at">coob =</span> F, <span class="at">method =</span> <span class="st">"class"</span>, <span class="at">control =</span> <span class="fu">rpart.control</span>(<span class="at">cp =</span> <span class="dv">0</span>,<span class="at">minsplit =</span> <span class="dv">1</span>, <span class="at">xval =</span> <span class="dv">0</span>))</span>
+<span id="cb84-5"><a href="#cb84-5" aria-hidden="true" tabindex="-1"></a>  <span class="co">#coob is F here because we are already doing k-fold cross validation, the conditional out-of-bag error estimate is unnecessary</span></span>
+<span id="cb84-6"><a href="#cb84-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># prediction values</span></span>
+<span id="cb84-7"><a href="#cb84-7" aria-hidden="true" tabindex="-1"></a>  pred_bag<span class="ot">&lt;-</span><span class="fu">predict</span>(bag,<span class="at">newdata=</span>validation[group<span class="sc">==</span>n,],<span class="at">type=</span><span class="st">"class"</span>,<span class="at">aggregation=</span><span class="st">"majority"</span>)</span>
+<span id="cb84-8"><a href="#cb84-8" aria-hidden="true" tabindex="-1"></a>  bag_kmer[n]<span class="ot">&lt;-</span><span class="fu">sum</span>(pred_bag<span class="sc">!=</span>validation<span class="sc">$</span>Gallstone.Status[group<span class="sc">==</span>n])<span class="sc">/</span><span class="fu">sum</span>(group<span class="sc">==</span>n)</span>
+<span id="cb84-9"><a href="#cb84-9" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb84-10"><a href="#cb84-10" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(bag_kmer)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2507246</code></pre>
+</div>
+</div>
+<p>Using cross-validation, the error rate is 24.66%, which is still less than the pruned model.</p>
+</section>
+</section>
+<section id="random-forest" class="level2">
+<h2 class="anchored" data-anchor-id="random-forest">Random forest</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb86"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a href="#cb86-1" aria-hidden="true" tabindex="-1"></a>m_forest <span class="ot">&lt;-</span> <span class="fu">randomForest</span>(Gallstone.Status <span class="sc">~</span> ., <span class="at">data =</span> validation, <span class="at">ntree =</span> <span class="dv">1000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="plot-random-forest" class="level3">
+<h3 class="anchored" data-anchor-id="plot-random-forest">Plot random forest</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb87"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(m_forest)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="CART_files/figure-html/unnamed-chunk-45-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="cross-validation" class="level3">
+<h3 class="anchored" data-anchor-id="cross-validation">Cross-validation</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb88"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a>forest_kmer <span class="ot">&lt;-</span> <span class="cn">NA</span> <span class="sc">*</span> kmer</span>
+<span id="cb88-2"><a href="#cb88-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>kmer)</span>
+<span id="cb88-3"><a href="#cb88-3" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb88-4"><a href="#cb88-4" aria-hidden="true" tabindex="-1"></a>  tree_model <span class="ot">&lt;-</span> <span class="fu">randomForest</span>(Gallstone.Status <span class="sc">~</span> ., <span class="at">data =</span> validation[group<span class="sc">!=</span>n,], <span class="at">ntree =</span> <span class="dv">1000</span>)</span>
+<span id="cb88-5"><a href="#cb88-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># prediction values</span></span>
+<span id="cb88-6"><a href="#cb88-6" aria-hidden="true" tabindex="-1"></a>  pred_tree <span class="ot">&lt;-</span> <span class="fu">predict</span>(tree_model, validation[group<span class="sc">==</span>n,], <span class="at">type =</span> <span class="st">"class"</span>)</span>
+<span id="cb88-7"><a href="#cb88-7" aria-hidden="true" tabindex="-1"></a>  forest_kmer[n] <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_tree<span class="sc">!=</span>validation<span class="sc">$</span>Gallstone.Status[group <span class="sc">==</span>n])<span class="sc">/</span><span class="fu">sum</span>(group<span class="sc">==</span>n)</span>
+<span id="cb88-8"><a href="#cb88-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb88-9"><a href="#cb88-9" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(forest_kmer)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.229529</code></pre>
+</div>
+</div>
+<p>And using cross-validation , the error rate for random forest is 22.95%, which is the best model so far.</p>
+</section>
+</section>
+<section id="adaptive-boosting" class="level2">
+<h2 class="anchored" data-anchor-id="adaptive-boosting">Adaptive boosting</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb90"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb90-1"><a href="#cb90-1" aria-hidden="true" tabindex="-1"></a>bag_model <span class="ot">&lt;-</span> <span class="fu">boosting</span>(Gallstone.Status <span class="sc">~</span> ., <span class="at">data =</span> validation, <span class="at">control =</span><span class="fu">rpart.control</span>(<span class="at">maxdepth=</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="cross-validation-1" class="level2">
+<h2 class="anchored" data-anchor-id="cross-validation-1">Cross-validation</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a>bag_kmer <span class="ot">&lt;-</span> <span class="cn">NA</span> <span class="sc">*</span> kmer</span>
+<span id="cb91-2"><a href="#cb91-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>kmer)</span>
+<span id="cb91-3"><a href="#cb91-3" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb91-4"><a href="#cb91-4" aria-hidden="true" tabindex="-1"></a>  bag <span class="ot">&lt;-</span> <span class="fu">boosting</span>(Gallstone.Status <span class="sc">~</span> ., <span class="at">data =</span> validation[group<span class="sc">!=</span>n,], <span class="at">control =</span><span class="fu">rpart.control</span>(<span class="at">maxdepth=</span><span class="dv">2</span>))</span>
+<span id="cb91-5"><a href="#cb91-5" aria-hidden="true" tabindex="-1"></a>  pred_bag <span class="ot">&lt;-</span> <span class="fu">predict</span>(bag, validation[group<span class="sc">==</span>n,],<span class="at">type =</span> <span class="st">"class"</span>)<span class="sc">$</span>class</span>
+<span id="cb91-6"><a href="#cb91-6" aria-hidden="true" tabindex="-1"></a>  bag_kmer[n] <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_bag<span class="sc">!=</span>validation<span class="sc">$</span>Gallstone.Status[group <span class="sc">==</span> n])<span class="sc">/</span><span class="fu">sum</span>(group<span class="sc">==</span>n)</span>
+<span id="cb91-7"><a href="#cb91-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb91-8"><a href="#cb91-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(bag_kmer)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2259058</code></pre>
+</div>
+</div>
+</section>
+<section id="gradient-boosting" class="level2">
+<h2 class="anchored" data-anchor-id="gradient-boosting">Gradient boosting</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb93"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb93-1"><a href="#cb93-1" aria-hidden="true" tabindex="-1"></a>x_val <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(validation[,<span class="dv">2</span><span class="sc">:</span>(<span class="fu">dim</span>(validation)[<span class="dv">2</span>])])</span>
+<span id="cb93-2"><a href="#cb93-2" aria-hidden="true" tabindex="-1"></a>y_val <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(validation[,<span class="dv">1</span>])<span class="sc">-</span><span class="dv">1</span></span>
+<span id="cb93-3"><a href="#cb93-3" aria-hidden="true" tabindex="-1"></a>gradient_matrix <span class="ot">&lt;-</span> <span class="fu">xgb.DMatrix</span>(<span class="at">data=</span>x_val,<span class="at">label=</span>y_val)</span>
+<span id="cb93-4"><a href="#cb93-4" aria-hidden="true" tabindex="-1"></a>gradient_m <span class="ot">&lt;-</span> <span class="fu">xgb.train</span>(<span class="at">data=</span>gradient_matrix,<span class="at">nrounds=</span><span class="dv">500</span>, <span class="at">params=</span><span class="fu">list</span>(<span class="at">objective=</span><span class="st">"binary:logistic"</span>, <span class="at">max_depth=</span><span class="dv">2</span>,<span class="at">learning_rate=</span>.<span class="dv">05</span>),<span class="at">verbose=</span><span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="cross-validation-2" class="level3">
+<h3 class="anchored" data-anchor-id="cross-validation-2">Cross-validation</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb94"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a>grad_kmer <span class="ot">&lt;-</span> <span class="cn">NA</span> <span class="sc">*</span> kmer</span>
+<span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>kmer)</span>
+<span id="cb94-3"><a href="#cb94-3" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb94-4"><a href="#cb94-4" aria-hidden="true" tabindex="-1"></a>  <span class="co">#all the data, excluding n</span></span>
+<span id="cb94-5"><a href="#cb94-5" aria-hidden="true" tabindex="-1"></a>  grad <span class="ot">&lt;-</span> <span class="fu">xgb.DMatrix</span>(<span class="at">data =</span> x_val[group<span class="sc">!=</span>n,],<span class="at">label=</span>y_val[group<span class="sc">!=</span>n])</span>
+<span id="cb94-6"><a href="#cb94-6" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb94-7"><a href="#cb94-7" aria-hidden="true" tabindex="-1"></a>  gradient_model <span class="ot">&lt;-</span> <span class="fu">xgb.train</span>(<span class="at">data =</span>grad, <span class="at">nrounds=</span><span class="dv">500</span>, <span class="at">params=</span><span class="fu">list</span>(<span class="at">objective=</span><span class="st">"binary:logistic"</span>, <span class="at">max_depth=</span><span class="dv">2</span>,<span class="at">learning_rate=</span>.<span class="dv">05</span>),<span class="at">verbose=</span><span class="dv">0</span>)</span>
+<span id="cb94-8"><a href="#cb94-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">#predict in group 'n'</span></span>
+<span id="cb94-9"><a href="#cb94-9" aria-hidden="true" tabindex="-1"></a>  pred_grad <span class="ot">&lt;-</span> <span class="fu">predict</span>(gradient_model, x_val[group<span class="sc">==</span>n,])</span>
+<span id="cb94-10"><a href="#cb94-10" aria-hidden="true" tabindex="-1"></a>  <span class="co">#anything above 0.5 predicts 1, anything below 0.5 predicts 0</span></span>
+<span id="cb94-11"><a href="#cb94-11" aria-hidden="true" tabindex="-1"></a>  pred_class <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(pred_grad <span class="sc">&gt;=</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb94-12"><a href="#cb94-12" aria-hidden="true" tabindex="-1"></a>  <span class="co">#error rate</span></span>
+<span id="cb94-13"><a href="#cb94-13" aria-hidden="true" tabindex="-1"></a>  grad_kmer[n] <span class="ot">&lt;-</span> <span class="fu">mean</span>(pred_class <span class="sc">!=</span> y_val[group <span class="sc">==</span> n])</span>
+<span id="cb94-14"><a href="#cb94-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb94-15"><a href="#cb94-15" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(grad_kmer)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2505435</code></pre>
+</div>
+</div>
+<p>The error rate is 25.05%, worse than previous models. The model with the smallest error rate so far is the adaptive boosting.</p>
+</section>
+</section>
+<section id="using-the-testing-data-on-the-best-model-adaptive-boosting" class="level2">
+<h2 class="anchored" data-anchor-id="using-the-testing-data-on-the-best-model-adaptive-boosting">Using the testing data on the ‘best’ model (Adaptive boosting)</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb96"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a>test_model <span class="ot">&lt;-</span> <span class="fu">predict</span>(bag_model, test[,<span class="dv">2</span><span class="sc">:</span><span class="dv">39</span>], <span class="at">type=</span><span class="st">"class"</span>)<span class="sc">$</span>class</span>
+<span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(test_model<span class="sc">!=</span>test<span class="sc">$</span>Gallstone.Status)<span class="sc">/</span><span class="fu">dim</span>(test)[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.25</code></pre>
+</div>
+</div>
+<p>Even in our best model, the error rate is 25%.</p>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

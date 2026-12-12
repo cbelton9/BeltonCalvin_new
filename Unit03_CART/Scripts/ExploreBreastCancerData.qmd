@@ -1,0 +1,163 @@
+---
+title: "ExploreBreastCancerData"
+format: html
+editor: visual
+---
+
+# Load packages
+
+```{r}
+library(ggplot2)
+```
+
+## Load dataset
+
+```{r}
+breast <- read.csv("../Data/data.csv")
+```
+
+### Explore dataset
+
+```{r}
+head(breast)
+```
+
+```{r}
+unique(breast$diagnosis)
+```
+
+```{r}
+dim(breast)
+```
+
+Only have one column with missing values. Column X is missing every value.
+
+```{r}
+colSums(is.na(breast))
+```
+
+### Histograms
+
+To determine what differs between M and B
+
+First, I separate them by diagnosis
+
+```{r}
+mal <- breast[breast$diagnosis =="M", ]
+ben <- breast[breast$diagnosis =="B", ]
+```
+
+Radius mean
+
+```{r}
+hist(mal$radius_mean, col = "red")
+hist(ben$radius_mean, col = "blue", add = T)
+```
+
+```{r}
+hist(mal$texture_mean, col = "red")
+hist(ben$texture_mean, col = "blue", add = T)
+```
+
+```{r}
+hist(mal$smoothness_mean, col = "red")
+hist(ben$smoothness_mean, col = "blue", add = T)
+```
+
+```{r}
+hist(mal$compactness_mean, col = "red")
+hist(ben$compactness_mean, col = "blue", add = T)
+```
+
+```{r}
+hist(mal$concavity_mean, col = "red")
+hist(ben$concavity_mean, col = "blue", add = T)
+```
+
+### Correlations
+
+Slight negative association correlation between smoothness and texture. Those with a higher texture score appear to be more likely to be malignant
+
+```{r}
+ggplot(breast, aes(smoothness_mean, texture_mean, color = diagnosis)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c("red", "blue")) +
+  theme_minimal() +
+  labs(
+    title = "Correlation: Smoothness and texture",
+    x = "Smoothness",
+    y = "Texture",
+    color = "Diagnosis"
+  )
+```
+
+Slight positive correlation between radius and texture, specifically in the malignant tumors.
+
+```{r}
+ggplot(breast, aes(radius_mean, texture_mean, color = diagnosis)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c("red", "blue")) +
+  theme_minimal() +
+  labs(
+    title = "Correlation: Radius and texture",
+    x = "Radius",
+    y = "Texture",
+    color = "Diagnosis"
+  )
+```
+
+Slight positive correlation between compactness and radius
+
+```{r}
+ggplot(breast, aes(radius_mean, compactness_mean, color = diagnosis)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c("red", "blue")) +
+  theme_minimal() +
+  labs(
+    title = "Correlation: Radius and compactness",
+    x = "Radius",
+    y = "Compactness",
+    color = "Diagnosis"
+  )
+```
+
+High positive correlation between concavity and radius, specifically in malignant tumors.
+
+```{r}
+ggplot(breast, aes(radius_mean, concavity_mean, color = diagnosis)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c("red", "blue")) +
+  theme_minimal() +
+  labs(
+    title = "Correlation: Radius and concavity",
+    x = "Radius",
+    y = "Concavity",
+    color = "Diagnosis"
+  )
+```
+
+Negative correlation between radius and concavity
+
+```{r}
+ggplot(breast, aes(radius_mean, fractal_dimension_mean, color = diagnosis)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c("red", "blue")) +
+  theme_minimal() +
+  labs(
+    title = "Correlation: Radius and Fractal dimension",
+    x = "Radius",
+    y = "Fractal dimension",
+    color = "Diagnosis"
+  )
+```
+
+## Edit and save dataset
+
+```{r}
+refined_breast <- breast[,2:11]
+```

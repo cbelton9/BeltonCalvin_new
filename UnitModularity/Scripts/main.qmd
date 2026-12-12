@@ -1,0 +1,279 @@
+---
+title: "Unit_04"
+format: html
+editor: visual
+---
+
+- 
+
+  # #MODULARITY EXAMPLE- My modules are defined in advance, via #4. I first load in my libraries, then my data. I do the work in the Precipitation df, then in the Temperature df
+
+# Load libraries
+
+```{r}
+library(ggplot2)
+library(parallel)
+library(dplyr)
+```
+
+## Load data
+
+```{r}
+prec <- readRDS("../Data/USAAnnualPcpn1950_2008.rds")
+temp <- readRDS("../Data/USAAnnualTemp1950_2008.rds")
+```
+
+# Precipitation data
+
+```{r}
+dim(prec)
+```
+
+```{r}
+head(prec)
+```
+
+There are 152,869 rows total, but we do not have precipitation data from 126,630 of those rows.
+
+```{r}
+colSums(is.na(prec))
+```
+
+# #MODULARITY EXAMPLE-I will now define a slope function that removes rows with NA values, remove any locations with less than 40 instances (using  longitude and latitude), and regressing each location against time. This aligns with #7. Don't repeat code, if unnecessary.
+
+# #MODULARITY EXAMPLE-This code is extensible (aligns with #2), I write multiple tasks into it, and I could write more into it if necessary.
+
+# #MODULARITY EXAMPLE-I wrote some pseudocode for this, the remnants of which are the comments here, to figure out what I needed from this code (aligns with rule #6).
+
+## Calculate slope function
+
+```{r}
+calculate_slopes <- function(data) {
+  
+  data %>%
+    # remove NA from rows
+    filter(
+      !is.na(lon),
+      !is.na(lat),
+      !is.na(data),
+      !is.na(year)
+    ) %>%
+    group_by(lon, lat) %>%
+    # Keep locations with at least 40 actual measurements
+    filter(n() >= 40) %>%
+    summarise(
+      n = n(),
+      slope = cov(year, data) / var(year),
+      .groups = "drop"
+    )
+}
+```
+
+### Calculate slopes in precipitation
+
+```{r}
+prec_slopes <- calculate_slopes(prec)
+```
+
+# #MODULARITY EXAMPLE-each chunk of code is separate, and the purpose of each code chunk is outlined within the script (aligns with #8).
+
+### Histogram of precipitation slopes
+
+```{r}
+histo_prec <- ggplot(prec_slopes, aes(x = slope)) +
+  geom_histogram(bins = 50, fill = "tomato",
+                 color = "white") +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  theme_minimal() +
+  labs(
+    title = "Histogram of Precipitation over Time",
+    subtitle = "One linear regression per location",
+    x = "Precipitation change per year",
+    y = "Number of locations"
+  )
+print(histo_prec)
+```
+
+### Save figure
+
+```{r}
+ggsave(
+  filename = "../Figures/Precipitation_histogram.jpg",
+  plot = histo_prec,
+  width = 180,    
+  height = 120,
+  units = "mm",
+  dpi = 300
+)
+```
+
+## Mapping Precipitation
+
+```{r}
+us_states <- map_data("state")
+```
+
+# #MODULARITY EXAMPLE-there are no constants in the code, I instead have defined variables (aligns with #1). 
+
+### Precipitation Map
+
+```{r}
+prec_map <-ggplot() +
+  geom_polygon(
+    data = us_states,
+    aes(x = long, y = lat, group = group),
+    fill = "gray95",
+    color = "gray65",
+    linewidth = 0.25
+  ) +
+  geom_point(
+    data = prec_slopes,
+    aes(x = lon, y = lat, color = slope),
+    size = 0.7,
+    alpha = 0.8
+  ) +
+  scale_color_gradient2(
+    low = "blue",
+    mid = "white",
+    high = "red",
+    midpoint = 0
+  ) +
+  coord_quickmap(
+    xlim = c(-125, -66),
+    ylim = c(24, 50)
+  ) +
+  theme_minimal() +
+  labs(
+    title = "Precipitation Trends Across the United States",
+    subtitle = "Linear regression slope at each location",
+    x = "Longitude",
+    y = "Latitude",
+    color = "Trend per year"
+  )
+```
+
+### Save figure
+
+```{r}
+ggsave(
+  filename = "../Figures/Precipitation_map.jpg",
+  plot = prec_map,
+  width = 180,    
+  height = 120,
+  units = "mm",
+  dpi = 300
+)
+```
+
+Overall, we are seeing more precipitation over time.
+
+# Temperature data
+
+## Inspect data
+
+There are 957,695 rows of data initially.
+
+```{r}
+dim(temp)
+```
+
+```{r}
+head(temp)
+```
+
+There are 957,865 rows total, but we do not have temperature data from 640,335 of those rows.
+
+```{r}
+colSums(is.na(temp))
+```
+
+### Calculate slopes in temperature
+
+```{r}
+temp_slopes <- calculate_slopes(temp)
+```
+
+# #MODULARITY EXAMPLE-I redid this code a couple of times to get the histogram to look how I wanted it to (aligns with rule #3)
+
+### Histogram of temperature slopes
+
+```{r}
+histo_temp <- ggplot(temp_slopes, aes(x = slope)) +
+  geom_histogram(bins = 50, fill = "tomato",
+                 color = "white") +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  theme_minimal() +
+  labs(
+    title = "Distribution of Temperature over Time",
+    subtitle = "One linear regression per location",
+    x = "Temperature change per year",
+    y = "Number of locations"
+  )
+```
+
+### Save figure
+
+```{r}
+ggsave(
+  filename = "../Figures/Temperature_histogram.jpg",
+  plot = histo_temp,
+  width = 180,    
+  height = 120,
+  units = "mm",
+  dpi = 300
+)
+```
+
+## Mapping Temperature
+
+### Temperature Map
+
+```{r}
+temp_map <- ggplot() +
+  geom_polygon(
+    data = us_states,
+    aes(x = long, y = lat, group = group),
+    fill = "gray95",
+    color = "gray65",
+    linewidth = 0.25
+  ) +
+  geom_point(
+    data = temp_slopes,
+    aes(x = lon, y = lat, color = slope),
+    size = 0.7,
+    alpha = 0.8
+  ) +
+  scale_color_gradient2(
+    low = "blue",
+    mid = "white",
+    high = "red",
+    midpoint = 0
+  ) +
+  coord_quickmap(
+    xlim = c(-125, -66),
+    ylim = c(24, 50)
+  ) +
+  theme_minimal() +
+  labs(
+    title = "Temperature Trends Across the United States",
+    subtitle = "Linear regression slope at each location",
+    x = "Longitude",
+    y = "Latitude",
+    color = "Trend per year"
+  )
+```
+
+### Save figure
+
+```{r}
+ggsave(
+  filename = "../Figures/Temperature_map.jpg",
+  plot = temp_map,
+  width = 180,    
+  height = 120,
+  units = "mm",
+  dpi = 300
+)
+```
+
+Overall, we are seeing higher temperatures over time.

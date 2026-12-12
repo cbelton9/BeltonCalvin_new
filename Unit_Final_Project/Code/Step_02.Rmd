@@ -1,0 +1,133 @@
+---
+title: "Step_02"
+output: html_document
+date: "2026-12-11"
+---
+# Function to create confusion matrix and heatmap
+```{r}
+evaluate_model <- function(actual, predicted, plot_title,
+                           output_file) {
+
+  results <- data.frame(
+    actual = as.character(actual),
+    predicted = as.character(predicted)
+  )
+
+  confusion_matrix <- table(
+    Actual = results$actual,
+    Predicted = results$predicted
+  )
+
+  print(confusion_matrix)
+
+  cm_df <- as.data.frame(confusion_matrix)
+
+  heatmap <- ggplot(
+    cm_df,
+    aes(x = Predicted, y = Actual, fill = Freq)
+  ) +
+    geom_tile(color = "white") +
+    geom_text(aes(label = Freq), size = 5) +
+    scale_fill_gradient(
+      low = "white",
+      high = "steelblue"
+    ) +
+    labs(
+      title = plot_title,
+      subtitle = "Actual vs Predicted Age",
+      x = "Predicted Age",
+      y = "Actual Age",
+      fill = "Cell Count"
+    ) +
+    theme_minimal(base_size = 14) +
+    theme(
+      plot.title = element_text(face = "bold"),
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1
+      )
+    )
+
+  ggsave(
+    filename = output_file,
+    plot = heatmap,
+    width = 6,
+    height = 4,
+    units = "in",
+    dpi = 300
+  )
+
+  return(list(
+    results = results,
+    confusion_matrix = confusion_matrix,
+    heatmap = heatmap
+  ))
+}
+```
+
+
+# TRAIN MODEL 1: SIMS FROM SCRATCH
+
+```{r}
+cat("\n====================================\n")
+cat("TRAINING MODEL 1: SIMS FROM SCRATCH\n")
+cat("====================================\n")
+
+set.seed(69)
+
+sims_scratch <- sims$SIMS(
+  data = train_data,
+  class_label = "age",
+  batch_size = 64L,
+  virtual_batch_size = 32L
+)
+
+sims_scratch$setup_trainer(
+  accelerator = "cpu",
+  devices = 1L,
+  max_epochs = 10L,
+  log_every_n_steps = 10L
+)
+
+sims_scratch$train()
+```
+
+
+# Predictions
+
+```{r}
+predictions_scratch <- sims_scratch$predict(test_data)
+
+scratch_results <- evaluate_model(
+  actual = py_to_r(test_data$obs[["age"]]),
+  predicted = py_to_r(predictions_scratch$pred_0),
+  plot_title = "SIMS 4.0 Age Classification - Scratch",
+  output_file = "../Results/scratch_heatmap.png"
+)
+```
+
+# Save evaluation results
+
+```{r}
+saveRDS(
+  scratch_results,
+  "../Results/scratch_evaluation.rds"
+)
+```
+
+
+# Save trained model
+```{r}
+saveRDS(
+  list(
+    model = sims_scratch,
+    test_data = test_data,
+    train_donors = train_donors,
+    test_donors = test_donors
+  ),
+  "../Results/SIMS_muscle_age_scratch_model.rds"
+)
+
+cat("\nMODEL 1 TRAINED AND SAVED SUCCESSFULLY\n")
+```
+
