@@ -19,8 +19,6 @@
 \usepackage{tikz}
 \usepackage{natbib}
 
-%external documents - this lets you \ref labels defined in the SI, with the prefix SI-
-\externaldocument[SI-]{SI_paper}
 
 
 %header material for paper delineated below but not actually run until \maketitle in the main document body
@@ -41,23 +39,94 @@
 %actually creates the title, affiliations, etc in pdf
 \maketitle
 
+\section{Inroduction}\label{section:introduction}
+
+The goal of this project is to predict the age of the individual (here measured in months), from gene expression.
+
+
+
 \section{Data}\label{section:data}
- a data section with a brief description of the data you are using; a brief
-description of your first model (you could just include the code using the latex “verbatim” environment);
-some results about how well it fits, including the graphical results of plotting your history.
+
+Data comes from the pansci-mouse-aging dataset,(https://huggingface.co/datasets/transhumanist-already-exists/pansci-mouse-aging-snrna) 
+which includes single nuclei RNA sequencing from mice in a variety of different cell types (lung, kidney, brain, etc).
+(cite this)
+
+From this dataset we selected the single cell RNA data from muscle cells.
+Specifically, from 32 individual mice, we took 300 randomly selected cells, for a total of 9,600 cells.
 
 
-\section{Alternative neural networks}\label{section:Alternative neural networks}
-In your write up, please have: a brief decription of your additional models (or the two best ones if you
-try several); results showing the degree of success of your models; your results plotting some of the cases
-the best model got wrong; a few sentences on how much potential there is for for further improvement.
+The data is documented via expression of each gene within each cell. Due to the nature of genetic data,
+the data is stored 1-dimensionally.
+
+The first two models implemented were standard neural network models. Model 1 (M1) has just one hidden (dense) layer,
+Model 2 (M2) has multiple hidden layers.
+
+Each model ran for 10 epochs, had a learning rate of 0.003, and a batch size of 128. 
+
+Our next two models (M3 & M4) were created using convolutional neural networks (CNN).
+I also decided to use the RMSprop optimizer for them, instead Adam optimizer I used previously.
+I've done a little bit of testing on the optimizers, and there wasn't any significant differences
+that I got from subbing on in for the other, in retrospect.
+M3 has two convolutional layers (with 16 and 32 filters), along with the standard hidden dense layer and dropout.
+M4 is more complex, having one more convolutional layer (of 128 filters) than what M3 contains.
+
+\section{Results}\label{section:results}
+
+M1's training loss was 37.16 and it's mean absolute error (MAE) was 4.93. 
+It's validation loss was 101.6 and it's validation MAE was 9.30. 
+This suggests that M1 was overfitted for the training data.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Results/m1.png}
+    \caption{M1 plot}
+    \label{fig:plot1}
+\end{figure}
+
+M2's training loss was 50.37 and it's mean absolute error (MAE) was 5.89. 
+It's validation loss was 74.02 and it's validation MAE was 7.63. 
+Adding more hidden layers did not improve validation loss, but did improve MAE
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Results/m2.png}
+    \caption{M2 plot}
+    \label{fig:plot2}
+\end{figure}
+
+I suspect that adding more hidden layers may improve this model more, as it is 
+the strongest model of all four seen here.
+
+M3's training loss was 47.97 and it's mean absolute error (MAE) was 5.74. 
+It's validation loss was 75.99 and it's validation MAE was 7.70. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Results/m3.png}
+    \caption{M3 plot}
+    \label{fig:plot3}
+\end{figure}
 
 
-\section{Convolutional neural network}\label{section:Convolutional neural network}
-In your write-up, summarize results for quality of fit, optimization history, comparison results across
-models, and across optimizers for your best model. Did your results improve by using CNNs compared to
-your earlier models that did not use convolutional methods? Did the choice of optimizer make a difference
-for your problem
+M4's training loss was 50.37 and it's mean absolute error (MAE) was 5.86. 
+It's validation loss was 74.02 and it's validation MAE was 7.63. 
+This improves validation compared to M3, but is equivalent to the validation MAE from M2.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Results/m4.png}
+    \caption{M4 plot}
+    \label{fig:plot4}
+\end{figure}
+
+My results did not improve with the use of CNN modeling
+
+I attempted transfer learning, but found that due to how the data was composed (with expression 
+assigned to gene indexes), I would have to do some work in transforming the data using gene 
+annotation to get the input into a configuration that a  pre-trained single cell RNA-sequencing
+model would accept. And as I show in my final projet, I am able to do transfer learning when needed.
+So I'm taking the L here.
+
 
 
 \section{Author contributions}

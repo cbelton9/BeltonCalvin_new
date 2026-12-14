@@ -1,0 +1,35 @@
+---
+title: "Main"
+output: html_document
+date: "2026-12-11"
+---
+
+```{r}
+cat("\nSTARTING SIMS PROJECT\n")
+```
+
+
+# STEP 1: Analysis
+```{r, step1-setup}
+cat("\nSTEP 1: Analysis\n")
+
+rmarkdown::render("Analysis.Rmd")
+```
+
+# STEP 2: Analysis Part 2
+
+```{r, step2-scratch}
+cat("\nSTEP 2: Analysis Part 2\n")
+
+rmarkdown::render("Analysis_Part_2.Rmd")
+```
+
+
+```{r}
+cat("\n====================================\n")
+cat("ALL CODE COMPLETED SUCCESSFULLY\n")
+cat("====================================\n")
+
+print(list.files("Results"))
+```
+

@@ -1,0 +1,426 @@
+---
+title: "Workflow_Analysis_Part_2"
+output: html_document
+date: "2026-10-29"
+---
+
+# Setup
+```{r}
+library(reticulate)
+install_python("3.11")
+
+library('keras3')
+use_backend('torch')
+
+py_require(
+  packages = c("tensorflow", "keras"),
+  python_version = "3.11",
+  action = "set"
+)
+
+py_install(
+ packages = c("torch", "torchvision", "torchaudio"),
+  pip = TRUE
+)
+library(httr2)
+library(arrow)
+library(dplyr)
+library(Matrix)
+```
+
+## Load Data
+
+```{r}
+wt_files <- list.files(
+  "../Data/wt_main/Muscle",
+  pattern = "\\.parquet$",
+  recursive = TRUE,
+  full.names = TRUE
+)
+
+ds <- open_dataset(
+  wt_files,
+  format = "parquet"
+)
+```
+
+## Extract only data necessary for the analysis
+
+I need to limit the dataset to what is needed (to unburden the process later on slightly). 
+I also pick only the 9,600 cell entries (I was having issues with processing more than that). 
+These entries are picked randomly, 300 random cells per mouse.
+
+```{r}
+set.seed(69)
+
+data <- ds %>%
+  select(
+    cell_id,
+    mouse_id,
+    age_months,
+    gene_index,
+    expression
+  ) %>%
+  filter(
+    !is.na(cell_id),
+    !is.na(age_months),
+    !is.na(mouse_id)
+  ) %>%
+  collect() %>%
+  group_by(mouse_id) %>%
+  slice_sample(n = 200) %>%  # 300 random cells per mouse
+  ungroup()
+
+# Check data
+dim(data)
+head(data)
+```
+
+
+## Create expression sparse matrix
+
+This will be a 1-dimensional, because it's a genetic sequence, not an image.
+Using a sparse matrix improves efficiency.
+```{r}
+# Flatten gene indices and expression values
+gene_index <- unlist(data$gene_index, use.names = FALSE)
+expression_values <- unlist(data$expression, use.names = FALSE)
+
+# Associate each expression value with its cell
+cell_rows <- rep(seq_len(nrow(data)),lengths(data$gene_index))
+
+# Keep valid gene-expression pairs
+valid <- !is.na(gene_index) &
+         !is.na(expression_values) &
+         is.finite(expression_values)
+
+gene_index <- as.integer(gene_index[valid])
+expression_values <- as.numeric(expression_values[valid])
+cell_rows <- cell_rows[valid]
+
+# Sort genes by their gene index
+gene_levels <- sort(unique(gene_index))
+
+# Convert gene IDs into consecutive matrix columns
+gene_columns <- match(gene_index, gene_levels)
+
+# Create sparse expression matrix
+expression_matrix <- sparseMatrix(
+  i = cell_rows,
+  j = gene_columns,
+  x = expression_values,
+  dims = c(
+    nrow(data),
+    length(gene_levels)
+  ),
+  dimnames = list(
+    data$cell_id,
+    as.character(gene_levels)
+  )
+)
+
+dim(expression_matrix)
+```
+
+## Split into training and testing data
+```{r}
+set.seed(69)
+
+# Split mice into training and testing sets
+mice <- unique(data$mouse_id)
+
+train_mice <- sample(
+  mice,
+  size = floor(0.8 * length(mice))
+)
+
+# Identify training and testing cells
+train_index <- data$mouse_id %in% train_mice
+
+# Split data and expression matrix
+train_data <- data[train_index, ]
+test_data  <- data[!train_index, ]
+
+train_matrix <- expression_matrix[train_index, ]
+test_matrix  <- expression_matrix[!train_index, ]
+
+train_y <- train_data$age_months
+val_y <- test_data$age_months
+```
+
+# Convert sparse matrices back to dense matrices
+Because keras' layer_conv_1d() expects a dense input tensor
+```{r}
+# Convert sparse matrices to dense matrices
+X_train <- as.matrix(train_matrix)
+X_val <- as.matrix(test_matrix)
+
+# Add the channel dimension
+X_train <- array(
+  X_train,
+  dim = c(nrow(X_train), ncol(X_train), 1)
+)
+
+X_val <- array(
+  X_val,
+  dim = c(nrow(X_val), ncol(X_val), 1)
+)
+
+# Check dimensions
+dim(X_train)
+dim(X_val)
+```
+
+## Make first mice model (M1)
+```{r}
+# Number of genes
+n_genes <- dim(X_train)[2]
+
+# Builds input shape (which here is just a one-dimensional)
+model_mice <- keras_model_sequential(input_shape = c(n_genes, 1)) %>%
+# Hidden layer that recognizes patteens in the data. Only having two layers in my initial model.
+  layer_dense(units = 32, activation = 'relu') %>%
+#The next layer drops 20% of outputs of the previous layer, randomly, to try and prevent overfitting. 
+#I reduced it to 20% because otherwise this model takes a long time to run, and this makes training slightly faster.
+  layer_dropout(rate = 0.2) %>%
+# Output layer for the prediction of mouse age. Because this is a regression question, there is only 1 output.
+layer_dense(units = 1, activation = 'linear')
+```
+
+## Compile M1
+
+```{r}
+model_mice %>% compile(
+  optimizer = optimizer_adam(learning_rate = 0.003),
+  loss = "mean_squared_error",
+  metrics = c("mean_absolute_error")
+)
+```
+
+## Implement M1
+
+```{r}
+early_stop <- callback_early_stopping(
+  monitor = "val_loss",
+  patience = 8,
+  restore_best_weights = TRUE
+)
+
+mice_history <- model_mice %>% fit(
+  X_train,
+  train_y,
+  validation_split = 0.2,
+  epochs = 10,
+  batch_size = 64,
+  callbacks = list(early_stop)
+)
+```
+
+## Plot M1
+```{r}
+plot(mice_history)
+```
+
+## Save plot
+
+```{r}
+png(file = "../results/m1.png", width = 800, height = 600)
+plot(mice_history)
+dev.off()
+```
+
+
+## Check M1 history
+```{r}
+mice_history
+```
+
+## Fit second mice model (with the inclusion of more hidden layers) (M2).
+
+```{r}
+# Builds input shape (which here is just a one-dimensional)
+model_mice_2 <- keras_model_sequential(
+  input_shape = c(n_genes, 1)) %>%
+# First dense hidden layer
+  layer_dense(units = 32,activation = "relu") %>%
+  layer_dropout(rate = 0.2) %>%
+# Second dense hidden layer
+  layer_dense(units = 16,activation = "relu") %>%
+  layer_dropout(rate = 0.1) %>%
+# Output layer: Predict mouse age
+  layer_dense(units = 1,activation = "linear")
+```
+
+## Compile M2
+
+```{r}
+model_mice_2 %>% compile(
+  optimizer = optimizer_adam(learning_rate = 0.001),
+  loss = "mean_squared_error",
+  metrics = c("mean_absolute_error")
+)
+```
+
+## Implement M2
+
+```{r}
+mice_history_2 <- model_mice_2 %>% fit(
+  X_train,
+  train_y,
+  validation_data = list(X_val, val_y),
+  epochs = 10,
+  batch_size = 64,
+  callbacks = list(early_stop)
+)
+```
+
+## Plot M2
+```{r}
+plot(mice_history_2)
+```
+
+## Save plot
+
+```{r}
+png(file = "../results/m2.png", width = 800, height = 600)
+plot(mice_history_2)
+dev.off()
+```
+
+
+## Check M2 history
+```{r}
+mice_history_2
+```
+
+
+Let's see if fitting convolutional neural networks improves the models.
+
+## CNN modeling (M3)
+
+```{r}
+# Builds inpu shape (which here is just a one-dimensional)
+model_mice_C1 <- keras_model_sequential(input_shape = c(n_genes, 1)) %>%
+# First convolutional layer
+  layer_conv_1d(filters = 16,kernel_size = 3,activation = "relu",padding = "same") %>%
+  layer_max_pooling_1d(pool_size = 2) %>%
+# Second convolutional layer
+  layer_conv_1d(filters = 32,kernel_size = 3,activation = "relu",padding = "same") %>%
+  # Summarize learned gene patterns
+  layer_global_average_pooling_1d() %>%
+# Regression network
+  layer_dense(units = 32,activation = "relu") %>%
+  layer_dropout(rate = 0.2) %>%
+# Predict age in months
+  layer_dense(units = 1,activation = "linear")
+```
+## Compile M3
+
+```{r}
+model_mice_C1 %>% compile(
+  optimizer = optimizer_rmsprop(learning_rate = 0.001),
+  loss = "mean_squared_error",
+  metrics = c("mean_absolute_error")
+)
+```
+
+## Implement M3
+
+```{r}
+mice_history_C1 <- model_mice_C1 %>% fit(
+  X_train,
+  train_y,
+  validation_data = list(X_val, val_y),
+  epochs = 10,
+  batch_size = 64,
+  callbacks = list(early_stop)
+)
+```
+
+## Plot M3
+
+```{r}
+plot(mice_history_C1)
+```
+
+## Save plot
+
+```{r}
+png(file = "../results/m3.png", width = 800, height = 600)
+plot(mice_history_C1)
+dev.off()
+```
+
+Check M3 history
+
+```{r}
+mice_history_C1
+```
+
+## CNN modeling (M4)
+
+```{r}
+model_mice_C2 <- keras_model_sequential(input_shape = c(n_genes, 1)) %>%
+
+  layer_conv_1d(filters = 32,kernel_size = 3,activation = "relu",padding = "same") %>%
+  layer_max_pooling_1d(pool_size = 2) %>%
+
+  layer_conv_1d(filters = 64,kernel_size = 3,activation = "relu",padding = "same") %>%
+  layer_max_pooling_1d(pool_size = 2) %>%
+
+  layer_conv_1d(filters = 128,kernel_size = 3,activation = "relu",padding = "same") %>%
+  layer_global_average_pooling_1d() %>%
+
+  layer_dense(units = 64, activation = "relu") %>%
+  layer_dropout(rate = 0.3) %>%
+
+  layer_dense(units = 1, activation = "linear")
+```
+
+## Compile M4 (using RMS)
+
+```{r}
+model_mice_C2 %>% compile(
+  optimizer = optimizer_rmsprop(learning_rate = 0.001),
+  loss = "mean_squared_error",
+  metrics = c("mean_absolute_error")
+)
+```
+
+## Implement M4
+
+```{r}
+mice_history_C2 <- model_mice_2 %>% fit(
+  X_train,
+  train_y,
+  validation_data = list(X_val, val_y),
+  epochs = 10,
+  batch_size = 64,
+  callbacks = list(early_stop)
+)
+```
+
+## Plot M4
+
+```{r}
+plot(mice_history_2)
+```
+
+## Save plot
+
+```{r}
+png(file = "../results/m4.png", width = 800, height = 600)
+plot(mice_history_C2)
+dev.off()
+```
+
+## Check M3 history
+
+```{r}
+mice_history_2
+```
+
+
+
+
+
