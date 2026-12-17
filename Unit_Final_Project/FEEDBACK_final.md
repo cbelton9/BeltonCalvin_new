@@ -81,7 +81,7 @@ in both M3 groups.
 
 ## Dan Feedback
 
-Looks like you took on a very hard problem and it didn't work out great and you made the best of it. Looks like the models really have no predictive capacity beyond just guessing the most common category. Claude has identified a bunch of issues which should be informative if you dig into them. I give you a lot of credit for struggling with a hard problem and making some progress toward a solution. In the short period of time, this much progress on a hard problem is acceptable. I take a few points off for:
+Looks like you took on a very hard problem and it didn't work out great and you made the best of it. Looks like the models really have no predictive capacity beyond just guessing the most common category. Claude has identified a bunch of issues which should be informative if you dig into them. I give you a lot of credit for struggling with a hard problem and making some progress toward a solution. In the short period of time, this much progress on a hard problem is acceptable. I hope you feel you learned as much as it looks like you learned, and are not too disappointed that you could not get a model that actually worked in the time. I take a few points off for:
   - −4 for conclusions not supported by your own results, plus the stale gene discussion.
   - −1 for the paper's compile errors, broken citations and thin Introduction.
 Overall 25/30

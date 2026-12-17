@@ -3,6 +3,8 @@ title: "Step_01"
 output: html_document
 date: "2026-12-11"
 ---
+<!--CLAUDE>> Lines tagged "#CLAUDE>>" were written by Claude (an AI); lines tagged -->
+<!--CLAUDE>> "#DAN>>" were written by Dan. These are learning suggestions only. -->
 # Load R packages
 ```{r}
 library(zellkonverter)
@@ -38,6 +40,10 @@ torch$set_num_threads(12L)
 # Load pretrained checkpoint
 
 ```{r}
+#CLAUDE>> THINK: Where did this checkpoint come from, and which cells was it pretrained on? Neither
+#CLAUDE>> the code nor the paper says. If it was pretrained on these same muscle cells, including
+#CLAUDE>> your six test donors, then the test cells were not completely new to the M2 and M3 models.
+#CLAUDE>> STYLE: sims_checkpoints/ holds 48 checkpoints (about 700 MB) and only this one is used.
 checkpoint_path <- "sims_checkpoints/epoch=26-step=15606.ckpt"
 
 checkpoint <- torch$load(checkpoint_path,map_location = "cpu",weights_only = FALSE)
@@ -112,6 +118,12 @@ max_cells_per_donor <- 500L
 donor_info <- unique(obs[, c("donor_id", "age")])
 
 # Select one donor per age group for testing
+#CLAUDE>> GOOD: Splitting by donor rather than by cell is the most important design choice here.
+#CLAUDE>> Cells from one mouse resemble each other, so a by-cell split would let the model score
+#CLAUDE>> well by recognizing the mouse instead of the age.
+#CLAUDE>> THINK: 18m and 24m have 4 donors each, the other ages 2. After holding one out, 1m, 3m,
+#CLAUDE>> 21m and 30m each have ONE training mouse. Can a model separate "what 3 months looks like"
+#CLAUDE>> from "what this one mouse looks like"? For age, your sample size is 16 mice, not 28,867 cells.
 test_donors <- unlist(
   lapply(
     split(donor_info$donor_id, donor_info$age),
@@ -147,6 +159,9 @@ sample_cells_per_donor <- function(donors, max_cells) {
 
 # Sample training and testing cells
 
+#CLAUDE>> THINK: With 500 cells per donor your training counts are 500/500/1500/500/1500/500 (your
+#CLAUDE>> printout below), so 18m and 24m are three times as common as the rest. Now look at which
+#CLAUDE>> two ages M1 and M2 ever predict. Sampling equal cells per AGE would remove that pull.
 train_rows <- sample_cells_per_donor(train_donors,max_cells_per_donor)
 
 test_rows <- sample_cells_per_donor(test_donors,max_cells_per_donor)

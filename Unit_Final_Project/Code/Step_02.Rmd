@@ -3,8 +3,12 @@ title: "Step_02"
 output: html_document
 date: "2026-12-11"
 ---
+<!--CLAUDE>> Lines tagged "#CLAUDE>>" were written by Claude (an AI); lines tagged -->
+<!--CLAUDE>> "#DAN>>" were written by Dan. These are learning suggestions only. -->
 # Function to create confusion matrix and heatmap
 ```{r}
+#CLAUDE>> GOOD: One evaluate_model() reused for all three models keeps the three confusion matrices
+#CLAUDE>> directly comparable, and saves you from three copies of the plotting code.
 evaluate_model <- function(actual, predicted, plot_title,
                            output_file) {
 
@@ -13,6 +17,10 @@ evaluate_model <- function(actual, predicted, plot_title,
     predicted = as.character(predicted)
   )
 
+#CLAUDE>> NOTE: table() drops ages that were never predicted, so the heatmap silently loses columns.
+#CLAUDE>> Making both vectors factors with levels c("1m","3m","18m","21m","24m","30m") would show the
+#CLAUDE>> empty columns and put the ages in order (they are alphabetical now: 18m, 1m, 21m, ...).
+#CLAUDE>> Returning accuracy too, next to the always-guess-the-commonest-class value, would help.
   confusion_matrix <- table(
     Actual = results$actual,
     Predicted = results$predicted
@@ -73,6 +81,9 @@ cat("\n====================================\n")
 cat("TRAINING MODEL 1: SIMS FROM SCRATCH\n")
 cat("====================================\n")
 
+#CLAUDE>> NOTE: set.seed() controls R's random numbers only (your donor and cell sampling). The
+#CLAUDE>> training happens in Python, which has its own generators, so each run ends with different
+#CLAUDE>> weights and different top genes. `torch$manual_seed(69L)` before training would fix that.
 set.seed(69)
 
 sims_scratch <- sims$SIMS(
@@ -89,6 +100,9 @@ sims_scratch$setup_trainer(
   log_every_n_steps = 10L
 )
 
+#CLAUDE>> THINK: Your paper reports a training loss of 1.61 for this model. A model that ignores the
+#CLAUDE>> genes entirely scores about 1.64 by guessing the training class frequencies, or 1.79
+#CLAUDE>> (= log 6) by guessing uniformly. What does 1.61 say about how much was learned in 10 epochs?
 sims_scratch$train()
 ```
 
@@ -96,6 +110,9 @@ sims_scratch$train()
 # Predictions
 
 ```{r}
+#CLAUDE>> ISSUE: The saved confusion matrix has only two columns: this model predicts 18m or 24m for
+#CLAUDE>> every test cell. 164 + 418 = 582 of 3000 are right, 19.4%, against 16.7% for pure chance
+#CLAUDE>> with six equal classes. So M1 has not really learned age, which is worth saying in the paper.
 predictions_scratch <- sims_scratch$predict(test_data)
 
 scratch_results <- evaluate_model(

@@ -1,3 +1,5 @@
+%CLAUDE>> Lines tagged "#CLAUDE>>" were written by Claude (an AI); lines tagged
+%CLAUDE>> "#DAN>>" were written by Dan. These are learning suggestions only.
 % Header
 \documentclass[letterpaper,11pt]{article}
 
@@ -41,6 +43,9 @@
 
 \section{Introduction}\label{section:introduction}
 
+%CLAUDE>> THINK: The Introduction explains transfer learning well, but the scientific question only
+%CLAUDE>> appears in its last sentence. Try stating it as a question (can expression in a muscle cell
+%CLAUDE>> predict the mouse's age, and does pretraining help?) and say why a biologist would care.
 Transfer learning is a process used within neural networks, where a model that has been 
 previously trained on a large dataset is then be used on a smaller, related dataset. This allows 
 neural networks to be trained on smaller datasets effectively, due to the previous 'knowledge'
@@ -52,6 +57,9 @@ In this specific example we are interested in classifying age, via genetic expre
 
 \section{Methods}\label{section:methods}
 
+%CLAUDE>> ISSUE: The citations are typed by hand. On line 60, \citep(...) uses parentheses, so LaTeX
+%CLAUDE>> takes "(" as the key and prints "(?)". Belton_refs.bib holds only the WGCNA paper, which
+%CLAUDE>> is never cited. Add entries for SIMS, TabNet and Tabula Muris and cite with \citep{key}.
 Our pretrained model comes from SIMS (Scalable, Interpretable Machine Learning for Single‑Cell RNA‑Seq),
 which is a pipeline that does classifies based on single-cell RNA data(Gonzalez-Ferrer et al., 2023).
 SIMS itself is based off Tabnet, a deep learning model built off large-scale tabular datasets.
@@ -60,6 +68,9 @@ The single-cellular RNA data was obtained from the Tabula Muris mouse single-cel
 \citep(The Tabula Muris Consortium et al., 2018). We took specifically muscle data, as 
 shifts with age can be particularly present within this tissue type.
 
+%CLAUDE>> GOOD: This paragraph and the next give the shape of the data clearly: cells by genes,
+%CLAUDE>> sparse, 16 donors, six ages, one age per donor. Add donors per age (2,2,4,2,4,2), the
+%CLAUDE>> 500-cells-per-donor subsample, and the resulting 5000 training and 3000 test cells.
 This dataset was structured as a sparse marix. It was comprised of 28,867 cells, and has 
 measurements of 17,943 genes. There are 16 'donors (mice that cells were obtained from), 
 and 9 types of muscle cells that were classified.
@@ -75,6 +86,8 @@ dataset, so that we can effectively test the model.
 We fit models both with and without the pre-trained checkpoints, to properly compare the two.
 In both training models, 10 epochs were completed.
 
+%CLAUDE>> NOTE: Methods should also say where the pretrained checkpoint came from and what data it
+%CLAUDE>> was pretrained on. A reader cannot judge the transfer-learning comparison without that.
 After training the data, using the pre-trained dataset, we then created an explainability matrix,
 using the explain function in SIMS. This function goes through the previously trained SIMS model,
 and extracts the attention weights put on each gene at each decision step (as is done in TabNet).
@@ -86,6 +99,10 @@ Lastly, we implemented a pre-trained model where only two categories were presen
 
 \section{Results}\label{section:results}
 
+%CLAUDE>> THINK: These losses are typed in by hand, so they will go stale when the code is rerun;
+%CLAUDE>> having R write them to a small file in Results that the paper \input's avoids that. They
+%CLAUDE>> also come from SIMS's internal train/validation split, which is by cell, not by donor. The
+%CLAUDE>> numbers that answer your question are test-donor accuracies: 19.4% (M1), 16.6% (M2).
 In the model that lacked pre-trained checkpoints (M1), the training loss was 1.61, and the validation loss was 1.62.
 Figure \ref{fig:plot1} shows the heatmap generated from the confusion matrix of this model.
 \begin{figure}[htbp]
@@ -151,13 +168,22 @@ This was done both across age groups(\ref{fig:plot6}), along with within each se
 
 \section{Discussion}\label{section:discussion}
 
+%CLAUDE>> ISSUE: Figures 1 and 2 do not support this paragraph. M2 predicts 24m for nearly every
+%CLAUDE>> cell (16.6% correct, chance is 16.7%), and M1 does the same with 18m and 24m (19.4%).
+%CLAUDE>> Lower loss on same-donor validation cells did not carry over to new mice.
 Pre-training increased the effectiveness of the modeling, as shown by both the decrease in loss in the validation and training data,
 and by comparing the confusion matrixes. For M2 is not only better at predicting overall, even when it fails at predicting its answer is much closer 
 to the actual answer than M1 was.
 
+%CLAUDE>> ISSUE: These three genes have importance exactly 0 in the saved M2 results; the top three
+%CLAUDE>> in your Figure 3 are ENSMUSG00000035242, ...61787 and ...32060. The text seems to describe
+%CLAUDE>> an earlier run. Unseeded training (see Step_02) is why the gene list changed between runs.
 I will focus on the three most impactful genes on age classification: ENSMUSG00000073489 (gene A), ENSMUSG00000044258 (gene B), and
 ENSMUSG00000029267 (gene C).
 
+%CLAUDE>> ISSUE: The two bare URLs below contain "_", a math character outside \url{}. They cause
+%CLAUDE>> the four "Missing $ inserted" errors in main_paper.log and run off the page. Cite the
+%CLAUDE>> papers through the .bib file, after reading each source to confirm it says what you claim.
 Gene A is mouse gene Ifi204 (interferon-activated gene 204). It is an impactful gene for immune response, studies have previously
 found it increasing with age (https://pmc.ncbi.nlm.nih.gov/articles/PMC5877567/?utm_source=chatgpt.com).
 
@@ -181,6 +207,9 @@ Within this model one gene in particular, Sparc (Secreted Acidic Cysteine Rich G
 via classification. This gene is involved with growth and bone development, so I suspect that this is less a gene that 
 specifically impacts aging, and more a gene that is very present during development and dissipates over time.
 
+%CLAUDE>> GOOD: Your doubt here is well placed, and so is the remark above that six-way
+%CLAUDE>> classification is an awkward fit for age. Figure 5 confirms it: M3 calls every cell "older".
+%CLAUDE>> The young/old cutoff you suggest, with several mice on each side, is the right next step.
 This model was more effective overall via classification, but I'm not sure if useful information was gained by it. 
 I could have changed the classification to measure aging itself more accurately by changing it to 'young' and 'old', 
 with the cut-off being at the estimated middle-age of mice. But honestly I have dedicated too much time to this project thus

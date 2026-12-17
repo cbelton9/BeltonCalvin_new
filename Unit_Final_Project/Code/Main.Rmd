@@ -3,6 +3,8 @@ title: "Main"
 output: html_document
 date: "2026-12-11"
 ---
+<!--CLAUDE>> Lines tagged "#CLAUDE>>" were written by Claude (an AI); lines tagged -->
+<!--CLAUDE>> "#DAN>>" were written by Dan. These are learning suggestions only. -->
 
 ```{r}
 cat("\nSTARTING SIMS PROJECT\n")
@@ -13,6 +15,11 @@ cat("\nSTARTING SIMS PROJECT\n")
 ```{r, step1-setup}
 cat("\nSTEP 1: DATA SETUP\n")
 
+#CLAUDE>> GOOD: One driver that renders four small step files in order is the structure the workflow
+#CLAUDE>> unit was after. The steps share one R session, which is why Step_02 can see `train_data`.
+#CLAUDE>> ISSUE: From a fresh clone this stops in Step_01: `../Data/muscle.h5ad` is not in the repo,
+#CLAUDE>> the Python environment "sims-clean" exists only on your computer, and there is no README
+#CLAUDE>> saying where to get the data or which R/Python packages (and versions) to install.
 rmarkdown::render("Step_01.Rmd")
 ```
 
@@ -49,6 +56,8 @@ cat("\n====================================\n")
 cat("ALL MODELS COMPLETED SUCCESSFULLY\n")
 cat("====================================\n")
 
+#CLAUDE>> ISSUE: The working directory here is Code/, so "Results" does not exist and this prints
+#CLAUDE>> character(0). Your step files correctly use "../Results"; this line needs the same.
 print(list.files("Results"))
 ```
 

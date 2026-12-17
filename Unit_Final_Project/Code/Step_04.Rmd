@@ -3,6 +3,8 @@ title: "Step_04"
 output: html_document
 date: "2026-12-11"
 ---
+<!--CLAUDE>> Lines tagged "#CLAUDE>>" were written by Claude (an AI); lines tagged -->
+<!--CLAUDE>> "#DAN>>" were written by Dan. These are learning suggestions only. -->
 # CREATE BINARY AGE CLASSIFICATIONS
 
 ```{r}
@@ -12,6 +14,9 @@ cat("====================================\n")
 
 obs_new <- obs
 
+#CLAUDE>> THINK: This split is 500 training cells against 4500, and all 500 "1_month" cells come
+#CLAUDE>> from one mouse. The young/old cutoff you propose at the end of your paper (1m and 3m against
+#CLAUDE>> 18m and up) would put several mice on each side, and is closer to the aging question.
 obs_new$age_group <- ifelse(
   obs_new$age == "1m",
   "1_month",
@@ -80,6 +85,9 @@ sims_age_model$train()
 
 ```{r}
 
+#CLAUDE>> ISSUE: M3 predicts older_than_1_month for all 3000 test cells; none of the 500 one-month
+#CLAUDE>> cells is found. The 83.3% accuracy (2500/3000) is exactly what always guessing the larger
+#CLAUDE>> class gives. With unequal classes, report recall per class or balanced accuracy (50% here).
 predictions_age <- sims_age_model$predict(test_data)
 
 agegroup_results <- evaluate_model(
@@ -139,6 +147,9 @@ explain_data <- test_data$`__getitem__`(
 ```{r}
 cat("\nGenerating SIMS explainability matrix...\n")
 
+#CLAUDE>> STYLE: From here down is nearly a copy of Step_03 with `age` changed to `age_group`. A
+#CLAUDE>> function like explain_and_plot(model, data, label_col, file_prefix), in the spirit of your
+#CLAUDE>> evaluate_model(), would halve the code and guarantee both models are treated identically.
 explainability_result <- sims_age_model$explain(explain_data)
 
 # Extract explanation matrix
@@ -200,6 +211,9 @@ explain_obs <- reticulate::py_to_r(explain_data$obs)
 age_labels <- as.character(explain_obs$age_group)
 
 # Calculate gene importance separately for each age group
+#CLAUDE>> THINK: In the saved result Sparc's mean importance is 1.04 in the 1_month cells and 1.06 in
+#CLAUDE>> the older cells. The model attends to it equally in both groups and then gives both the
+#CLAUDE>> same answer. A boxplot of Sparc expression by age would test your developmental idea directly.
 age_importance <- do.call(
   rbind,
   lapply(unique(age_labels), function(age_group) {

@@ -3,6 +3,8 @@ title: "Step_03"
 output: html_document
 date: "2026-12-11"
 ---
+<!--CLAUDE>> Lines tagged "#CLAUDE>>" were written by Claude (an AI); lines tagged -->
+<!--CLAUDE>> "#DAN>>" were written by Dan. These are learning suggestions only. -->
 
 # TRAIN MODEL 2: PRETRAINED SIMS
 
@@ -25,6 +27,9 @@ sims_model <- sims$SIMS(
 # Load pretrained weights
 
 ```{r}
+#CLAUDE>> NOTE: The printout shows a TabNetPretraining network (an encoder plus a decoder that
+#CLAUDE>> reconstructs masked genes). So the checkpoint was trained to rebuild expression values, not
+#CLAUDE>> to classify anything. That is self-supervised pretraining, and it deserves a Methods sentence.
 sims_model$load_pretrainer(checkpoint_path)
 ```
 
@@ -44,6 +49,10 @@ sims_model$train()
 # Predictions
 
 ```{r}
+#CLAUDE>> ISSUE: In the saved results M2 predicts 24m for 2992 of 3000 test cells. Accuracy is
+#CLAUDE>> 498/3000 = 16.6%, which is chance (16.7%), and slightly below M1's 19.4%. The Discussion
+#CLAUDE>> says pretraining helped and that M2's misses are "closer"; Figure 2 does not show that.
+#CLAUDE>> "Neither model learned age from 10 training mice" is an honest and reportable result.
 predictions <- sims_model$predict(test_data)
 
 model_results <- evaluate_model(
@@ -90,6 +99,9 @@ explain_data <- test_data$`__getitem__`(
 ```{r}
 cat("\nGenerating SIMS explainability matrix...\n")
 
+#CLAUDE>> THINK: explain() reports which genes the network attends to, whether or not its answers are
+#CLAUDE>> right. For a model that says 24m for every cell, what can "important for age" mean? Look
+#CLAUDE>> at your Figure 4: nearly the same genes top the list in all six age panels.
 explainability_result <- sims_model$explain(explain_data)
 
 # Extract explanation matrix
@@ -120,6 +132,8 @@ cat("Explainability matrix dimensions:",
 # Calculate overall gene importance
 
 ```{r}
+#CLAUDE>> NOTE: Only 90 of the 17,943 genes have non-zero mean importance in the saved result.
+#CLAUDE>> TabNet's attention is sparse by design, so everything rests on a small set of genes.
 gene_importance <- data.frame(
   gene = gene_names,
   importance = colMeans(
@@ -133,6 +147,7 @@ gene_importance <- gene_importance %>%
   arrange(desc(importance))
 
 # Save results
+#CLAUDE>> NOTE: Your .gitignore excludes *.csv, so this table and the next one never reach the repo.
 write.csv(
   gene_importance,
   "../Results/SIMS_gene_importance.csv",
