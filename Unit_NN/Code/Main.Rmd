@@ -5,6 +5,8 @@ date: "2026-12-11"
 ---
 
 ```{r}
+#CLAUDE>> Lines tagged "#CLAUDE>>" were written by Claude (an AI); lines tagged
+#CLAUDE>> "#DAN>>" were written by Dan. These are learning suggestions only.
 cat("\nSTARTING SIMS PROJECT\n")
 ```
 
@@ -13,6 +15,7 @@ cat("\nSTARTING SIMS PROJECT\n")
 ```{r, step1-setup}
 cat("\nSTEP 1: Analysis\n")
 
+#CLAUDE>> GOOD: One Main that renders the two parts in order is the workflow from the last unit.
 rmarkdown::render("Analysis.Rmd")
 ```
 
@@ -30,6 +33,8 @@ cat("\n====================================\n")
 cat("ALL CODE COMPLETED SUCCESSFULLY\n")
 cat("====================================\n")
 
+#CLAUDE>> NOTE: The folder in your repo is `results`, lower case. Your computer treats the two
+#CLAUDE>> spellings as the same; Linux does not, so there this prints an empty list.
 print(list.files("Results"))
 ```
 

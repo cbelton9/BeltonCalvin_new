@@ -1,3 +1,5 @@
+%CLAUDE>> Lines tagged "%CLAUDE>>" were written by Claude (an AI); lines tagged
+%CLAUDE>> "%DAN>>" were written by Dan. These are learning suggestions only.
 % Header
 \documentclass[letterpaper,11pt]{article}
 
@@ -52,6 +54,7 @@ which includes single nuclei RNA sequencing from mice in a variety of different 
 (cite this)
 
 From this dataset we selected the single cell RNA data from muscle cells.
+%CLAUDE>> NOTE: The code takes 200 cells per mouse (slice_sample(n = 200)), which is 6,400 cells.
 Specifically, from 32 individual mice, we took 300 randomly selected cells, for a total of 9,600 cells.
 
 
@@ -61,8 +64,15 @@ the data is stored 1-dimensionally.
 The first two models implemented were standard neural network models. Model 1 (M1) has just one hidden (dense) layer,
 Model 2 (M2) has multiple hidden layers.
 
+%CLAUDE>> NOTE: In the code only M1 has learning rate 0.003; M2 to M4 use 0.001, and the batch size
+%CLAUDE>> is 64 throughout.
 Each model ran for 10 epochs, had a learning rate of 0.003, and a batch size of 128. 
 
+%CLAUDE>> ISSUE: A bare ampersand is a table-column separator in LaTeX and gives an error here;
+%CLAUDE>> write \& for the character.
+%CLAUDE>> THINK: The dense models use Adam and the CNNs RMSprop, so optimizer and architecture change
+%CLAUDE>> together. The assignment asks for optimizers compared on one model; the testing you
+%CLAUDE>> mention is not in the code, and a line or two of its numbers would answer the question.
 Our next two models (M3 & M4) were created using convolutional neural networks (CNN).
 I also decided to use the RMSprop optimizer for them, instead Adam optimizer I used previously.
 I've done a little bit of testing on the optimizers, and there wasn't any significant differences
@@ -72,12 +82,17 @@ M4 is more complex, having one more convolutional layer (of 128 filters) than wh
 
 \section{Results}\label{section:results}
 
+%CLAUDE>> THINK: These numbers are typed in, so they can drift from what the code gives on a rerun.
+%CLAUDE>> Also, M1's validation numbers come from validation_split (other cells than M2 to M4 were
+%CLAUDE>> checked on), so 101.6 against 74.02 is not a like-for-like comparison.
 M1's training loss was 37.16 and it's mean absolute error (MAE) was 4.93. 
 It's validation loss was 101.6 and it's validation MAE was 9.30. 
 This suggests that M1 was overfitted for the training data.
 
 \begin{figure}[htbp]
     \centering
+%CLAUDE>> ISSUE: The folder is results, lower case. ../Results/ is found on a Mac or Windows but not
+%CLAUDE>> on Linux, where all four figures come up missing. Matching the case exactly fixes it.
     \includegraphics[width=0.8\textwidth]{../Results/m1.png}
     \caption{M1 plot}
     \label{fig:plot1}
@@ -85,6 +100,8 @@ This suggests that M1 was overfitted for the training data.
 
 M2's training loss was 50.37 and it's mean absolute error (MAE) was 5.89. 
 It's validation loss was 74.02 and it's validation MAE was 7.63. 
+%CLAUDE>> NOTE: By your own numbers validation loss fell (101.6 to 74.02) and so did MAE (9.30 to
+%CLAUDE>> 7.63); the sentence says loss did not improve.
 Adding more hidden layers did not improve validation loss, but did improve MAE
 
 \begin{figure}[H]
@@ -108,6 +125,8 @@ It's validation loss was 75.99 and it's validation MAE was 7.70.
 \end{figure}
 
 
+%CLAUDE>> ISSUE: These match M2 digit for digit because the M4 chunk refits and prints M2 (see my
+%CLAUDE>> comment in Analysis_Part_2.Rmd). M4 itself has not yet been trained.
 M4's training loss was 50.37 and it's mean absolute error (MAE) was 5.86. 
 It's validation loss was 74.02 and it's validation MAE was 7.63. 
 This improves validation compared to M3, but is equivalent to the validation MAE from M2.
@@ -119,6 +138,10 @@ This improves validation compared to M3, but is equivalent to the validation MAE
     \label{fig:plot4}
 \end{figure}
 
+%CLAUDE>> THINK: The assignment asks which cases the model gets wrong and how much room is left. For
+%CLAUDE>> a regression, a plot of predicted against true age for the held-out mice does that job:
+%CLAUDE>> is it the young or the old mice that are missed, or does it predict about the same age
+%CLAUDE>> for everyone?
 My results did not improve with the use of CNN modeling
 
 I attempted transfer learning, but found that due to how the data was composed (with expression 

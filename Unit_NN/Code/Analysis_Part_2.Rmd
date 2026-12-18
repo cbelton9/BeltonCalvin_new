@@ -6,6 +6,8 @@ date: "2026-10-29"
 
 # Setup
 ```{r}
+#CLAUDE>> Lines tagged "#CLAUDE>>" were written by Claude (an AI); lines tagged
+#CLAUDE>> "#DAN>>" were written by Dan. These are learning suggestions only.
 library(reticulate)
 install_python("3.11")
 
@@ -51,6 +53,8 @@ I also pick only the 9,600 cell entries (I was having issues with processing mor
 These entries are picked randomly, 300 random cells per mouse.
 
 ```{r}
+#CLAUDE>> NOTE: The text above this chunk says 300 cells per mouse and 9,600 cells; the code below
+#CLAUDE>> takes n = 200, which for 32 mice is 6,400. The paper repeats the 300 and 9,600.
 set.seed(69)
 
 data <- ds %>%
@@ -129,6 +133,8 @@ set.seed(69)
 # Split mice into training and testing sets
 mice <- unique(data$mouse_id)
 
+#CLAUDE>> GOOD: Splitting by mouse and not by cell is exactly right. Every cell of a mouse has the
+#CLAUDE>> same age, so a split by cell would let the model score well by recognizing the mouse.
 train_mice <- sample(
   mice,
   size = floor(0.8 * length(mice))
@@ -144,6 +150,9 @@ test_data  <- data[!train_index, ]
 train_matrix <- expression_matrix[train_index, ]
 test_matrix  <- expression_matrix[!train_index, ]
 
+#CLAUDE>> THINK: What is the no-model answer for a regression? Predicting the mean training age for
+#CLAUDE>> every cell: mean(abs(val_y - mean(train_y))). An MAE of 7.6 months says little until it is
+#CLAUDE>> set beside that number.
 train_y <- train_data$age_months
 val_y <- test_data$age_months
 ```
@@ -177,6 +186,10 @@ dim(X_val)
 n_genes <- dim(X_train)[2]
 
 # Builds input shape (which here is just a one-dimensional)
+#CLAUDE>> ISSUE: With input_shape = c(n_genes, 1) and no layer_flatten(), each dense layer works on
+#CLAUDE>> one gene at a time. summary(model_mice) should show an output of shape (None, n_genes, 1):
+#CLAUDE>> one age guess per gene, each made from that gene's value alone, so genes are never combined.
+#CLAUDE>> A layer_flatten() first (here and in M2) gives one prediction per cell from all genes.
 model_mice <- keras_model_sequential(input_shape = c(n_genes, 1)) %>%
 # Hidden layer that recognizes patteens in the data. Only having two layers in my initial model.
   layer_dense(units = 32, activation = 'relu') %>%
@@ -206,6 +219,9 @@ early_stop <- callback_early_stopping(
   restore_best_weights = TRUE
 )
 
+#CLAUDE>> THINK: validation_split = 0.2 holds out the last 20% of the training rows, while M2 to M4
+#CLAUDE>> use X_val, the held-out mice. M1 also has learning rate 0.003 where M2 has 0.001. So when
+#CLAUDE>> M1 and M2 differ, is it the extra layer, the rate, or the different validation cells?
 mice_history <- model_mice %>% fit(
   X_train,
   train_y,
@@ -224,6 +240,8 @@ plot(mice_history)
 ## Save plot
 
 ```{r}
+#CLAUDE>> GOOD: Saving the plot into results is what lets the paper pull it in. Writing the final
+#CLAUDE>> loss and MAE to a small csv there as well would let the paper read its numbers too.
 png(file = "../results/m1.png", width = 800, height = 600)
 plot(mice_history)
 dev.off()
@@ -300,6 +318,9 @@ Let's see if fitting convolutional neural networks improves the models.
 
 ```{r}
 # Builds inpu shape (which here is just a one-dimensional)
+#CLAUDE>> THINK: A kernel of size 3 looks at three neighbouring columns. In an image, neighbouring
+#CLAUDE>> pixels belong together. Your columns are sorted by gene index: do genes 101, 102 and 103
+#CLAUDE>> have anything to do with each other? That may be why the CNN did no better.
 model_mice_C1 <- keras_model_sequential(input_shape = c(n_genes, 1)) %>%
 # First convolutional layer
   layer_conv_1d(filters = 16,kernel_size = 3,activation = "relu",padding = "same") %>%
@@ -390,6 +411,9 @@ model_mice_C2 %>% compile(
 ## Implement M4
 
 ```{r}
+#CLAUDE>> ISSUE: This fits model_mice_2 (M2) again, not model_mice_C2, so M4 is never trained and
+#CLAUDE>> m4.png shows ten more epochs of M2. The two chunks below also plot and print
+#CLAUDE>> mice_history_2, which is why the paper's M4 numbers equal its M2 numbers.
 mice_history_C2 <- model_mice_2 %>% fit(
   X_train,
   train_y,

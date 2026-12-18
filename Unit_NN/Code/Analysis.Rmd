@@ -9,7 +9,15 @@ I'm currently working on a WGCNA (Weighted gene co-expression network analysis) 
 # Setup
 
 ```{r}
+#CLAUDE>> Lines tagged "#CLAUDE>>" were written by Claude (an AI); lines tagged
+#CLAUDE>> "#DAN>>" were written by Dan. These are learning suggestions only.
+#CLAUDE>> NOTE: The sentence above this chunk about WGCNA, and the one about "normalized joint data"
+#CLAUDE>> further down, are left over from the workflows unit. This file now fits Fashion-MNIST, so
+#CLAUDE>> they will puzzle a reader.
 library(reticulate)
+#CLAUDE>> STYLE: install_python() and py_install() run again on every render, so each run of Main
+#CLAUDE>> needs the internet and reinstalls torch. One-time setup like this belongs in a README (or
+#CLAUDE>> run once by hand); the script then needs only library() and use_backend().
 install_python("3.11")
 
 library('keras3')
@@ -32,6 +40,9 @@ py_install(
 The normalized joint data is taken from my previous analysis (which has at least five other steps, so forgive me for not having it here).
 
 ```{r}
+#CLAUDE>> ISSUE: There is no Data folder in the repo and no note of where these two csv files came
+#CLAUDE>> from, so on any other machine the run stops here. keras3::dataset_fashion_mnist() downloads
+#CLAUDE>> the same data by itself and would remove the problem.
 fashion_train <- read.csv(file.path("../Data/fashion-mnist_train.csv"))
 fashion_test <- read.csv(file.path("../Data/fashion-mnist_test.csv"))
 ```
@@ -80,6 +91,8 @@ model$summary()
 ```
 ## Compile the model
 ```{r}
+#CLAUDE>> GOOD: The pieces agree: labels 0 to 9 left as integers, the sparse loss that expects
+#CLAUDE>> exactly that, and a 10-unit softmax output.
 model %>% compile(
   loss = "sparse_categorical_crossentropy",
   optimizer = optimizer_rmsprop(),
@@ -89,6 +102,9 @@ model %>% compile(
 
 ## Fit the model
 ```{r}
+#CLAUDE>> THINK: You prepared fashion_test_images and fashion_test_labels above but never use them.
+#CLAUDE>> evaluate(model, fashion_test_images, fashion_test_labels) gives the test accuracy, to set
+#CLAUDE>> against the 0.10 that guessing among ten classes would get.
 history <- model %>% fit(
   x = fash,
   y = fashion_train_labels,
